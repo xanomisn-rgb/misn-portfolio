@@ -1428,6 +1428,165 @@ html[lang="zh-Hant"] .langsw [data-l="zh"],html[lang="en"] .langsw [data-l="en"]
   .sticky2{width:34%;left:62%;top:4%;min-height:auto}
   .cs-gal img{height:clamp(200px,36vh,320px)}
 }
+
+/* ===== v18：手機端深度適配（<= 760px 全區塊流式重排・零重疊・觸控友善） ===== */
+@media (max-width:760px){
+  :root{--page-pad:16px}
+  .sec{padding:56px var(--page-pad)}
+  .hud{display:none!important}
+  /* 頂部導覽 */
+  .nav{height:46px;gap:8px;padding:0 12px}
+  .nav .logo{font-size:13px}
+  .navr{gap:8px}
+  .nav .clock{font-size:10px;letter-spacing:.04em}
+  /* 首屏 */
+  .hero{min-height:100svh}
+  .hero::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,transparent 52%,rgba(14,17,22,.68) 100%)}
+  .moon-cut{width:56vw;left:-14vw;top:7vh;opacity:.7}
+  .hero-copy{top:42%;width:90vw}
+  .hero-copy .zh{font-size:15px;letter-spacing:.14em;margin-bottom:8px}
+  .hero-copy h1{font-size:clamp(28px,8.6vw,44px);line-height:1.05}
+  .hero-copy p{font-size:13.5px;line-height:1.65;margin-top:14px}
+  .scroll-cue{bottom:96px;gap:6px;font-size:10px}
+  .scroll-cue i{height:28px}
+  .hero-meta{bottom:16px;flex-direction:column;align-items:flex-start;gap:6px;font-size:11px;line-height:1.45}
+  .pxtrack{font-size:24px}
+  /* 01 Tape：錄音機與縮圖流式分層，隱藏遮擋拼貼 */
+  .tape{min-height:auto}
+  .tape-stage{height:auto!important;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:20px;padding-bottom:6px}
+  .tape-stage .piece,.tape-stage .washi,.tape-stage .doodle,.tape-stage .note,.tape-stage .print{display:none!important}
+  .boom{position:relative!important;left:auto!important;top:auto!important;transform:none!important;grid-column:1/-1;width:100%!important;max-width:420px;margin:0 auto 10px}
+  .deck{width:98%;grid-template-columns:1fr auto;gap:8px;padding:10px 12px;transform:none}
+  .deck #eq{display:none}
+  .deck .lcdw{font-size:11px;padding:5px 8px}
+  .deck .ctl{width:36px;height:30px}
+  .thumb{position:relative!important;left:auto!important;top:auto!important;width:100%!important;animation:none!important;aspect-ratio:16/10}
+  .thumb .inner{transform:none!important}
+  .thumb .lbl{font-size:9px;padding:2px 5px}
+  .np{grid-template-columns:1fr;gap:12px;margin-top:14px;padding:14px}
+  .np .bars{height:18px}
+  .np h3{font-size:17px}
+  .np-acts{width:100%}
+  .np-acts .btn{flex:1 1 auto;justify-content:center;font-size:12px;padding:10px 12px}
+  /* 02 Archive：3D 展廳、抽屜與列表 */
+  #archive>.piece{display:none!important}
+  .arch-top{gap:12px}
+  .ring-wrap{margin:24px calc(var(--page-pad)*-1) 0;padding:16px var(--page-pad) 20px}
+  .ring-top{gap:8px}
+  .ring-tabs,.ring-view{width:100%;display:grid;gap:6px}
+  .ring-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .ring-view{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .ring-tabs button,.ring-view button{padding:8px 4px;font-size:12px;text-align:center}
+  .ring-tabs button .n{margin-left:3px;font-size:9px}
+  .ring-stage{height:280px!important}
+  .ring-hud{gap:12px;padding-top:14px}
+  .rh-main h3{font-size:20px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .rh-main p{font-size:13px;-webkit-line-clamp:3}
+  .rh-act{flex-wrap:wrap;gap:6px}
+  .rbtn{height:40px;min-width:40px;padding:0 12px;font-size:12px}
+  .rbtn.live,.rbtn.main{flex:1 1 auto;padding:0 12px}
+  .cab{padding-top:96px;background:linear-gradient(180deg,transparent 0,transparent 96px,#14171D 96px)}
+  .files{padding:0 20px}
+  .fd{flex:0 0 185px;height:230px;margin-left:-48px}
+  .filters{gap:8px;margin:24px 0 18px}
+  .filters button{padding:9px 12px;font-size:13px;flex:1 1 auto;text-align:center}
+  .searchbox{flex:1 1 100%;max-width:none;font-size:14px;padding:10px 4px}
+  .filters select{width:100%;padding:10px 12px;font-size:13px}
+  .masonry{columns:1}
+  .card .info{padding:12px}
+  .card h4{font-size:15px}
+  /* 03 Web 筆電展區 */
+  .spot{min-height:auto}
+  .strip{padding:16px 0}
+  .strip figure{width:170px}
+  .laptop{width:100%;margin:28px auto 0}
+  .lid{border-radius:12px 12px 4px 4px;padding:3%}
+  .base{margin:0 -2%;height:12px}
+  .spot-bar{margin-top:20px;gap:12px}
+  .spot-bar .t{font-size:18px;width:100%}
+  .spot-bar>div:last-child{width:100%;display:grid!important;grid-template-columns:1fr 1fr;gap:8px!important}
+  .spot-bar #spLive{grid-column:1/-1;justify-content:center}
+  .spot-bar .btn{justify-content:center;font-size:12px;padding:10px 10px}
+  /* 04 Game 街機區 */
+  #arcade>.piece{display:none!important}
+  .arcade .h2{font-size:clamp(26px,9vw,42px)}
+  .arc-actions{margin-top:20px}
+  .arc-wrap{margin:34px calc(var(--page-pad)*-1) 0}
+  #life{height:260px}
+  .life .ctrl{position:static;padding:10px 12px;background:#0B171A;border-top:1px solid rgba(0,212,126,.25);gap:6px}
+  .life .ctrl button{flex:1 1 auto;padding:7px 8px;font-size:11px;text-align:center}
+  .glist{padding:18px 16px}
+  /* 05 Achievements 成就牆 */
+  .ach-head{gap:16px}
+  .ach-score{min-width:0;width:100%}
+  .ach-score b{font-size:44px}
+  .ach-tabs{margin:24px 0 16px}
+  .ach-tabs button{padding:10px 14px;font-size:13px}
+  .ac{grid-template-columns:48px minmax(0,1fr);gap:10px 12px;padding:12px 14px}
+  .ac .ic{width:48px;height:48px}
+  .ac .ic svg{width:28px;height:28px}
+  .ac h4{font-size:14px}
+  .ac p{font-size:12.5px}
+  .ac .meta2{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;padding-top:8px;margin-top:2px;border-top:1px solid rgba(44,64,68,.75)}
+  /* 06 Dossier 個人檔案：手機端改為垂直堆疊卡片，告別重疊 */
+  .dossier{min-height:auto}
+  #dossier>.piece,#dossier>.print,.desk .folder,.desk .clip{display:none!important}
+  .desk{width:100%;height:auto!important;margin:24px auto 0;display:flex;flex-direction:column;gap:14px;padding:16px 14px 18px;background:#6E93D6;border-radius:10px;box-shadow:0 18px 40px -14px rgba(0,0,0,.35)}
+  .desk .item{position:static!important;left:auto!important;top:auto!important;width:100%!important;transform:none!important;aspect-ratio:auto!important;min-height:auto!important;touch-action:pan-y;cursor:default}
+  .desk .paper{order:1;padding:16px 16px 14px;font-size:12.5px;line-height:1.65}
+  .desk .paper .stamp{right:12px;top:12px;font-size:10px;padding:2px 6px}
+  .desk .paper .row{grid-template-columns:1fr;gap:2px;padding:7px 0}
+  .desk .idcard{order:2;grid-template-columns:64px 1fr;align-items:center;padding:12px;gap:12px;font-size:11px}
+  .desk .idcard .face{width:64px;height:74px}
+  .desk .sticky{order:3;padding:14px;font-size:13px}
+  .desk .sticky2{order:4;padding:14px;font-size:12.5px;clip-path:none}
+  .desk .photo{order:5;padding:10px 10px 32px}
+  /* 07 Footer 頁尾 */
+  .foot-in{min-height:auto;padding:34px 0 20px}
+  .foot-box{margin:0 var(--page-pad);padding:20px 16px}
+  .foot-box h2{font-size:28px}
+  .mail{flex-direction:column;margin-top:18px}
+  .mail span{padding:12px 14px;font-size:13px}
+  .mail button{border-left:0;border-top:1px solid var(--page-green);padding:11px 14px}
+  .flinks{grid-template-columns:1fr;gap:12px;margin-top:20px;font-size:13px}
+  .copyline{flex-direction:column;gap:6px;font-size:11px;padding:16px var(--page-pad) 24px}
+  /* 章節導引 */
+  .next-ch{margin-top:44px;padding:16px 0;gap:12px}
+  .next-ch .nc-t{font-size:clamp(22px,7vw,34px)}
+  .next-ch .nc-a{width:42px;height:42px}
+  /* 案例詳情頁 #cs 與頁內預覽 #appModal */
+  .cs-top{padding:10px 12px;font-size:10px}
+  #csCrumb{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
+  .cs-top button{padding:6px 10px;font-size:10px;white-space:nowrap}
+  .cs-hero{height:auto;min-height:58svh;display:flex;align-items:flex-end}
+  .cs-head{position:relative;left:auto;right:auto;bottom:auto;width:100%;padding:72px var(--page-pad) 24px}
+  .cs-head h1{font-size:clamp(26px,8vw,42px);line-height:1.08;margin:12px 0 10px}
+  .cs-head p{font-size:14px;line-height:1.65}
+  .cs-hero-acts{margin-top:16px;gap:8px}
+  .cs-hero-acts .btn{flex:1 1 auto;justify-content:center;font-size:12px;padding:10px 12px}
+  .cs-spec{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cs-spec div,.cs-spec div:first-child{padding:12px 14px;border-bottom:1px solid rgba(0,0,0,.08)}
+  .cs-spec dd{font-size:13.5px}
+  .cs-body{padding:28px var(--page-pad) 44px;gap:24px}
+  .cs-sec{padding-bottom:44px}
+  .cs-sec>h2{font-size:24px;margin-bottom:16px}
+  .cs-metrics{grid-template-columns:1fr}
+  .cs-metrics div{border-right:0;border-bottom:1px solid rgba(0,0,0,.1);padding:14px 0}
+  .cs-metrics b{font-size:32px}
+  .cs-step button{grid-template-columns:34px minmax(0,1fr) 30px;padding:14px 0}
+  .cs-step button b{font-size:16px}
+  .cs-ans p{font-size:14px;line-height:1.7}
+  .cs-gal figure{max-width:90vw}
+  .cs-gal img{height:clamp(190px,32vh,260px)}
+  .cs-links a{padding:14px 10px}
+  .cs-links a b{font-size:16px}
+  .cs-next{height:auto;min-height:180px;padding-bottom:32px}
+  .cs-next span{padding-top:32px}
+  .cs-next b{font-size:clamp(26px,8vw,44px)}
+  .app-bar{padding:8px 12px;gap:8px}
+  .app-bar b{font-size:12px}
+  .app-bar button,.app-bar a{padding:6px 8px;font-size:10px}
+}
 </style>
 </head>
 <body class="fx">
@@ -2368,7 +2527,7 @@ $$('.item').forEach(el => {
   apply();
   let sx, sy, ox, oy, lastX = 0, vx = 0;
   el.addEventListener('pointerdown', e => {
-    if (el.isContentEditable || e.target.isContentEditable) return;
+    if (innerWidth <= 760 || el.isContentEditable || e.target.isContentEditable) return;
     el.setPointerCapture(e.pointerId); el.classList.add('drag'); el.style.zIndex = ++zTop;
     sx = e.clientX; sy = e.clientY; ox = st.x; oy = st.y; lastX = e.clientX;
   });
@@ -2596,7 +2755,7 @@ let list = [], N = 0, step = 30, R = 400, ang = 0, target = 0, cat = 'all', fron
 function build(){
   list = api.works.filter(w => cat === 'all' || w.cat === cat);
   N = list.length;
-  const small = innerWidth < 700, pw = small ? 220 : 320, ph = Math.round(pw * 0.68);
+  const small = innerWidth < 700, pw = small ? 210 : 320, ph = Math.round(pw * 0.68);
   stage.style.setProperty('--pw', pw + 'px'); stage.style.setProperty('--ph', ph + 'px');
   step = 360 / Math.max(N, 1);
   R = Math.max(pw * 1.05, (pw + (small ? 26 : 46)) * N / (2 * Math.PI));
