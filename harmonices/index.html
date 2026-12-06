@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Harmonices Mundi</title>
+<meta name="description" content="Kepler's music of the spheres as a live instrument: six planetary voices, five nested solids, the loops of Mars and one chord.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Instrument+Sans:wdth,wght@75..100,400..600&display=swap">
+<style>
+/* VOICE: hushed and exact, a planetarium after closing time.
+   IDEA: Kepler's 1619 score of the heavens, played back on an orrery that is also an instrument.
+   PICTURE: mission and park-service photographs, Kepler's own plates and a museum globe, each set in live light.
+   COLOUR+TYPE: ink-night ground; every heading takes the colour of the light that falls on it; hairline Cormorant Garamond.
+   LAYOUT: six full-bleed scenes on sticky stages; the focus is lit and enlarged, the rest sinks into shadow. */
+:root{
+  color-scheme:dark;
+  --night:#04050a;
+  --mute:#959cb6;
+  --dim:#5d647e;
+  --gold:linear-gradient(180deg,#fbe9b0 8%,#d6a548 46%,#7a5419 96%);
+  --serif:"Cormorant Garamond","Cormorant",Garamond,"Iowan Old Style","Times New Roman",serif;
+  --sans:"Instrument Sans","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --gl:max(20px,4.6vw,env(safe-area-inset-left,0px));
+  --gr:max(20px,4.6vw,env(safe-area-inset-right,0px));
+  --fs:min(74vh,44vw);
+}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--night)}
+body{margin:0;background:radial-gradient(120% 80% at 50% 30%,#0c0e1a 0,var(--night) 70%) fixed,var(--night);color:var(--mute);font:400 17px/1.5 var(--serif);overflow-x:clip;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+#sky{position:fixed;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:-1}
+main{position:relative}
+h1,h2,h3{font-weight:300;text-wrap:balance}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.lede{margin:0;font:400 clamp(22px,1.75vw,29px)/1.18 var(--serif);color:var(--mute);max-width:21ch;letter-spacing:-.012em}
+.fill{-webkit-background-clip:text;background-clip:text;color:transparent}
+.yr{margin:0;font:300 clamp(56px,8.4vw,148px)/.8 var(--serif);letter-spacing:.01em;color:transparent;-webkit-text-stroke:1px rgba(149,156,182,.38);pointer-events:none;white-space:nowrap;transition:-webkit-text-stroke-color .5s,color .6s,text-shadow .6s}
+
+/* sound and the scroll seam */
+.snd{position:fixed;z-index:5;top:calc(env(safe-area-inset-top,0px) + 16px);right:calc(env(safe-area-inset-right,0px) + 16px);width:48px;height:48px;border:0;border-radius:50%;background:rgba(8,9,16,.42);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;gap:3px;cursor:pointer;color:#c9cde0;padding:0}
+.snd i{display:block;width:2px;height:18px;border-radius:1px;background:currentColor;transform:scaleY(.14);opacity:.6;transition:opacity .4s}
+.snd[aria-pressed=true] i{opacity:1}
+.snd:focus-visible,.core:focus-visible{outline:1px solid var(--mute);outline-offset:4px}
+.seam{position:fixed;z-index:4;right:calc(env(safe-area-inset-right,0px) + 10px);top:24vh;height:52vh;width:1px;pointer-events:none;background:linear-gradient(transparent,rgba(149,156,182,.16) 18%,rgba(149,156,182,.16) 82%,transparent)}
+.seam b{position:absolute;left:-2px;top:0;width:5px;height:5px;margin-top:-2px;border-radius:50%;background:#e8ebf6;box-shadow:0 0 12px 3px currentColor}
+
+/* hero: the orrery under the Milky Way */
+.hero{position:relative;height:100vh;height:100svh;min-height:580px;overflow:hidden}
+.mw{position:absolute;inset:-3%;background:url(img/milkyway.jpg) 50% 100%/cover no-repeat;opacity:.55;transform:translate3d(var(--px,0px),var(--py,0px),0) scale(1.05);-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 16%,#000 82%,transparent);mask-image:linear-gradient(to bottom,transparent 0,#000 16%,#000 82%,transparent)}
+#orrery{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
+.hero .yr{position:absolute;left:var(--gl);top:clamp(64px,11vh,120px)}
+.yr.live{-webkit-text-stroke-color:rgba(214,220,246,.8)}
+.yr.k1619{color:#e9c977;-webkit-text-stroke-color:#f5dc96;text-shadow:0 0 40px rgba(233,201,119,.45)}
+.tag{position:absolute;left:0;top:0;font:italic 300 clamp(28px,2.5vw,40px)/1 var(--serif);letter-spacing:-.01em;pointer-events:none;opacity:0;transition:opacity .45s ease;white-space:nowrap}
+.tag.on{opacity:1}
+.htxt{position:absolute;left:var(--gl);right:var(--gr);bottom:clamp(28px,7vh,84px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,17rem);align-items:end;gap:2rem;pointer-events:none}
+h1{margin:0;padding-top:.06em;width:max-content;font-size:clamp(60px,14.2vw,250px);line-height:.79;letter-spacing:-.042em;color:#9aa0bf}
+h1 .l1,h1 .l2{display:block}
+h1 .l2{font-style:italic;padding-left:.9em;letter-spacing:-.03em}
+.htxt .lede{justify-self:end;margin-bottom:.4em;font-style:italic;font-size:clamp(24px,2vw,32px);color:#aab0cc}
+
+/* the six voices */
+.voices{position:relative;height:600vh}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:center;padding-left:var(--gl);padding-right:var(--gr)}
+.vbg{position:absolute;inset:0;pointer-events:none;overflow:hidden;-webkit-mask-image:radial-gradient(46% 50% at 30% 50%,#000 0,rgba(0,0,0,.55) 55%,transparent 100%);mask-image:radial-gradient(46% 50% at 30% 50%,#000 0,rgba(0,0,0,.55) 55%,transparent 100%)}
+.vbg i{position:absolute;left:4%;top:14%;width:52%;height:72%;border-radius:50%;background-size:cover;background-position:center;filter:blur(70px) saturate(1.9) brightness(.85);opacity:0;transform:scale(1.15)}
+.wheel{position:relative;height:100%;cursor:crosshair}
+.fig{position:absolute;left:50%;top:50%;width:var(--fs);height:var(--fs);margin:calc(var(--fs) * -.5) 0 0 calc(var(--fs) * -.5);display:block;will-change:transform,opacity,filter}
+.texts{position:relative;height:min(70vh,600px)}
+.voice{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%)}
+.big{display:block;margin:0 0 -.24em -.05em;font:300 clamp(150px,16.5vw,290px)/.8 var(--serif);letter-spacing:-.06em;color:transparent;-webkit-text-stroke:1px var(--hue);opacity:.72;white-space:nowrap;pointer-events:none}
+.voice h3{position:relative;margin:0;font-size:clamp(64px,8.4vw,148px);line-height:.84;letter-spacing:-.04em;background-image:linear-gradient(180deg,var(--lt) 15%,var(--hue) 62%,var(--deep) 100%)}
+.iv{margin:.9rem 0 1.1rem;font:italic 400 clamp(26px,2.2vw,36px)/1 var(--serif);color:var(--hue);letter-spacing:-.01em}
+.mel{position:relative;display:block;width:max-content;height:clamp(92px,13vh,136px);margin:.2rem 0 1.3rem -4px;--h:0}
+.mel img{display:block;height:100%;width:auto;max-width:none}
+.mel .m0{opacity:.3}
+.mel .m1{position:absolute;left:0;top:0;filter:drop-shadow(0 0 5px var(--hue)) drop-shadow(0 0 14px var(--hue));-webkit-mask-image:linear-gradient(90deg,transparent calc(var(--h) * 130% - 42%),rgba(0,0,0,.5) calc(var(--h) * 130% - 22%),#000 calc(var(--h) * 130% - 6%),transparent calc(var(--h) * 130%));mask-image:linear-gradient(90deg,transparent calc(var(--h) * 130% - 42%),rgba(0,0,0,.5) calc(var(--h) * 130% - 22%),#000 calc(var(--h) * 130% - 6%),transparent calc(var(--h) * 130%))}
+.voice .lede{max-width:24ch}
+
+/* mysterium: the descent */
+.myst{position:relative;height:520vh}
+.stage2{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.plate{position:absolute;left:0;top:0;width:704px;height:auto;max-width:none;transform-origin:0 0;pointer-events:none;opacity:.5}
+#solids{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
+#solids.grab{cursor:grabbing}
+.mhead{position:absolute;left:var(--gl);top:clamp(64px,11vh,120px);max-width:min(34rem,56vw);pointer-events:none;display:grid;gap:1.4rem}
+.mhead h2{margin:0;font-size:clamp(44px,6.2vw,108px);line-height:.86;letter-spacing:-.04em;background-image:linear-gradient(180deg,#eef0ff 10%,#9aa3d0 60%,#4b5276 100%)}
+.mhead h2 em{display:block;padding-left:.55em}
+.names{position:absolute;left:var(--gl);bottom:clamp(40px,9vh,96px);width:min(44rem,90vw);height:8rem;pointer-events:none}
+.sn{position:absolute;left:0;bottom:0;margin:0;font:italic 300 clamp(52px,7vw,124px)/1 var(--serif);letter-spacing:-.035em;white-space:nowrap;padding-right:.1em;background-image:linear-gradient(90deg,var(--a),var(--b))}
+
+/* instar horologii */
+.clock{position:relative;padding-block:clamp(64px,12vh,140px);padding-left:var(--gl);padding-right:var(--gr)}
+.cwrap{position:relative;max-width:1400px;margin:0 auto;display:grid;justify-items:center}
+.clock h2{position:absolute;left:0;right:0;top:41%;display:flex;justify-content:space-between;align-items:baseline;margin:0;font-size:clamp(54px,8.6vw,150px);line-height:.86;letter-spacing:-.045em;pointer-events:none}
+.clock h2 span,.clock h2 em{background-image:var(--gold);padding-right:.06em}
+.globe{position:relative;margin:0;height:min(80vh,860px);aspect-ratio:1102/1400;max-width:100%;--mx:30%;--my:30%;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.globe img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.g0{filter:brightness(.4) saturate(.5)}
+.g1{filter:brightness(calc(1.25 + var(--fl,0) * .45)) saturate(calc(1.1 + var(--fl,0) * .25)) drop-shadow(0 0 calc(var(--fl,0) * 40px) rgba(255,200,120,calc(var(--fl,0) * .35)));-webkit-mask-image:radial-gradient(circle at var(--mx) var(--my),#000 0,rgba(0,0,0,.6) calc(var(--rad,40%) * .4),transparent var(--rad,40%));mask-image:radial-gradient(circle at var(--mx) var(--my),#000 0,rgba(0,0,0,.6) calc(var(--rad,40%) * .4),transparent var(--rad,40%))}
+.ctext{position:absolute;left:0;bottom:0;max-width:22rem}
+
+/* astronomia nova: the loops of Mars */
+.mars{position:relative;height:440vh}
+.stage3{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.mimg{position:absolute;left:0;top:0;width:1060px;height:auto;max-width:none;transform-origin:0 0;pointer-events:none}
+#mcanvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair;touch-action:pan-y}
+.ahead{position:absolute;left:var(--gl);top:clamp(64px,11vh,120px);display:grid;gap:1.4rem;max-width:min(30rem,44vw);pointer-events:none}
+.ahead h2{margin:0;font-size:clamp(44px,6.2vw,108px);line-height:.86;letter-spacing:-.04em;background-image:linear-gradient(180deg,#ffd7c8 8%,#e9654c 55%,#7a2416 100%)}
+.ahead h2 em{display:block;padding-left:.55em}
+.mars .yr{position:absolute;right:var(--gr);bottom:clamp(36px,8vh,90px);-webkit-text-stroke-color:rgba(233,101,76,.55)}
+
+/* concord */
+.chord{position:relative;height:100vh;height:100svh;min-height:640px;overflow:hidden;--c:0}
+.score{position:absolute;left:50%;top:46%;width:min(1000px,88vw);height:auto;transform:translate(-50%,-50%);pointer-events:none;opacity:calc(.2 + var(--c) * .55);filter:blur(calc((1 - var(--c)) * 1.6px));-webkit-mask-image:linear-gradient(90deg,#000 calc(var(--c) * 130% - 30%),rgba(0,0,0,.3) calc(var(--c) * 130%));mask-image:linear-gradient(90deg,#000 calc(var(--c) * 130% - 30%),rgba(0,0,0,.3) calc(var(--c) * 130%))}
+#concord{position:absolute;inset:0;width:100%;height:100%;display:block}
+.chord::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 46%,rgba(255,236,200,.16),transparent 58%);opacity:var(--c)}
+.cline{position:absolute;left:var(--gl);bottom:calc(env(safe-area-inset-bottom,0px) + clamp(76px,10vh,110px));margin:0;max-width:19ch;font-size:clamp(30px,3.2vw,52px);line-height:1.04;letter-spacing:-.024em;background-image:linear-gradient(100deg,#f7e7bf calc(var(--c) * 130% - 30%),#8d93b4 calc(var(--c) * 130%))}
+.core{position:absolute;z-index:2;left:50%;top:46%;width:96px;height:96px;margin:-48px 0 0 -48px;border:0;padding:0;border-radius:50%;cursor:pointer;background:radial-gradient(circle,#fff6e4 0 6%,rgba(255,232,196,.5) 14%,rgba(255,232,196,.09) 38%,transparent 68%);transform:scale(calc(1 + var(--c) * .7));transition:filter .4s;touch-action:manipulation;-webkit-touch-callout:none;user-select:none}
+.core::before{content:"";position:absolute;inset:20px;border-radius:50%;border:1px solid rgba(255,232,196,.42);animation:breathe 4.8s ease-in-out infinite}
+.core:hover{filter:brightness(1.4)}
+@keyframes breathe{0%,100%{transform:scale(1);opacity:.75}50%{transform:scale(1.5);opacity:0}}
+.foot{position:absolute;left:var(--gl);right:var(--gr);bottom:calc(env(safe-area-inset-bottom,0px) + 26px);margin:0;font:500 13px/1.35 var(--sans);font-stretch:84%;color:var(--dim)}
+.foot a{color:var(--mute);text-decoration:none;border-bottom:1px solid rgba(149,156,182,.3)}
+.foot a:hover{color:#dfe3f2}
+.foot a:focus-visible{outline:1px solid var(--mute);outline-offset:3px}
+
+@media (max-width:1100px){
+  .htxt{grid-template-columns:minmax(0,1fr)}
+  .htxt .lede{justify-self:start;order:-1;margin:0 0 1.1rem}
+}
+@media (max-width:760px){
+  :root{--fs:min(84vw,46svh)}
+  .stage{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;align-items:stretch}
+  .vbg{-webkit-mask-image:radial-gradient(60% 40% at 50% 34%,#000 0,rgba(0,0,0,.5) 55%,transparent 100%);mask-image:radial-gradient(60% 40% at 50% 34%,#000 0,rgba(0,0,0,.5) 55%,transparent 100%)}
+  .vbg i{left:5%;top:8%;width:90%;height:52%}
+  .wheel{height:auto}
+  .texts{height:clamp(250px,40svh,320px)}
+  .voice{top:46%}
+  .big{font-size:clamp(80px,22vw,150px)}
+  .voice h3{font-size:clamp(52px,15vw,84px)}
+  .iv{margin:.5rem 0 .7rem}
+  .mel{height:clamp(52px,8svh,72px);margin-bottom:.7rem}
+  .voice .lede{font-size:20px}
+  .mhead,.ahead{max-width:none;right:var(--gr)}
+  .clock h2{position:static;justify-content:center;gap:.22em;font-size:clamp(44px,12.5vw,80px);margin-bottom:1.2rem}
+  .globe{height:min(64svh,118vw)}
+  .ctext{position:static;margin-top:1.6rem;justify-self:start}
+  .cline{right:var(--gr)}
+  .hero .yr{top:auto;bottom:calc(clamp(28px,7vh,84px) + 15.5rem)}
+}
+@media (prefers-reduced-motion:reduce){.core::before{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<button class="snd" id="snd" type="button" aria-label="Sound" title="Sound" aria-pressed="false"><i></i><i></i><i></i><i></i><i></i></button>
+<div class="seam" aria-hidden="true"><b id="seamDot"></b></div>
+<main>
+  <section class="hero" id="hero">
+    <div class="mw" id="mw" role="img" aria-label="The Milky Way arching over Devils Tower, photographed by the National Park Service"></div>
+    <p class="yr" id="yr" aria-hidden="true">MMXXVI</p>
+    <canvas id="orrery" role="img" aria-label="An orrery of the six planets Kepler knew, set to today's sky; drag sideways to move through the years"></canvas>
+    <div class="tag" id="tag" aria-hidden="true"></div>
+    <div class="htxt">
+      <h1 id="title" aria-label="Harmonices Mundi"><span class="l1">Harmonices</span><span class="l2">Mundi</span></h1>
+      <p class="lede">In 1619 Johannes Kepler heard each planet sing one interval.</p>
+    </div>
+  </section>
+
+  <section class="voices" id="voices">
+    <h2 class="sr">The six voices</h2>
+    <div class="stage">
+      <div class="vbg" aria-hidden="true"><i style="background-image:url(img/saturn.jpg)"></i><i style="background-image:url(img/jupiter.jpg)"></i><i style="background-image:url(img/mars.jpg)"></i><i style="background-image:url(img/earth.jpg)"></i><i style="background-image:url(img/venus.jpg)"></i><i style="background-image:url(img/mercury.jpg)"></i></div>
+      <div class="wheel" id="wheel">
+        <canvas class="fig" role="img" aria-label="Saturn, photographed by Cassini, inside a pendulum figure in the ratio 4 to 5"></canvas>
+        <canvas class="fig" role="img" aria-label="Jupiter, photographed by Hubble, inside a pendulum figure in the ratio 5 to 6"></canvas>
+        <canvas class="fig" role="img" aria-label="Mars, photographed by Viking, inside a pendulum figure in the ratio 2 to 3"></canvas>
+        <canvas class="fig" role="img" aria-label="Earth, photographed from Apollo 17, inside a pendulum figure in the ratio 15 to 16"></canvas>
+        <canvas class="fig" role="img" aria-label="Venus, photographed by Mariner 10, inside a pendulum figure in the ratio 24 to 25"></canvas>
+        <canvas class="fig" role="img" aria-label="Mercury, photographed by MESSENGER, inside a pendulum figure in the ratio 5 to 12"></canvas>
+      </div>
+      <div class="texts">
+        <article class="voice" style="--hue:rgb(214,192,146);--lt:#f6ecd4;--deep:#6d5a33"><span class="big" aria-hidden="true">4:5</span><h3 class="fill">Saturn</h3><p class="iv">a major third</p><span class="mel"><img class="m0" src="img/mel-saturn.png" alt="Kepler's printed melody for Saturn" decoding="async"><img class="m1" src="img/mel-saturn.png" alt="" aria-hidden="true" decoding="async"></span><p class="lede">The slowest wanderer carries the bass across thirty years.</p></article>
+        <article class="voice" style="--hue:rgb(228,150,102);--lt:#fde0c8;--deep:#7a3a17"><span class="big" aria-hidden="true">5:6</span><h3 class="fill">Jupiter</h3><p class="iv">a minor third</p><span class="mel"><img class="m0" src="img/mel-jupiter.png" alt="Kepler's printed melody for Jupiter" decoding="async"><img class="m1" src="img/mel-jupiter.png" alt="" aria-hidden="true" decoding="async"></span><p class="lede">The second bass answers a breath darker.</p></article>
+        <article class="voice" style="--hue:rgb(234,88,66);--lt:#ffd2c6;--deep:#6e1a0f"><span class="big" aria-hidden="true">2:3</span><h3 class="fill">Mars</h3><p class="iv">a perfect fifth</p><span class="mel"><img class="m0" src="img/mel-mars.png" alt="Kepler's printed melody for Mars" decoding="async"><img class="m1" src="img/mel-mars.png" alt="" aria-hidden="true" decoding="async"></span><p class="lede">The tenor swings the widest consonance of all.</p></article>
+        <article class="voice" style="--hue:rgb(88,172,214);--lt:#d4eefa;--deep:#173f5c"><span class="big" aria-hidden="true">15:16</span><h3 class="fill">Earth</h3><p class="iv">a semitone</p><span class="mel"><img class="m0" src="img/mel-earth.png" alt="Kepler's printed melody for Earth" decoding="async"><img class="m1" src="img/mel-earth.png" alt="" aria-hidden="true" decoding="async"></span><p class="lede">Kepler heard misery and famine in our voice: mi, fa, mi.</p></article>
+        <article class="voice" style="--hue:rgb(242,228,202);--lt:#ffffff;--deep:#8a7550"><span class="big" aria-hidden="true">24:25</span><h3 class="fill">Venus</h3><p class="iv">a diesis</p><span class="mel"><img class="m0" src="img/mel-venus.png" alt="Kepler's printed melody for Venus" decoding="async"><img class="m1" src="img/mel-venus.png" alt="" aria-hidden="true" decoding="async"></span><p class="lede">So nearly circular that its voice barely moves.</p></article>
+        <article class="voice" style="--hue:rgb(162,172,255);--lt:#e6e9ff;--deep:#35307a"><span class="big" aria-hidden="true">5:12</span><h3 class="fill">Mercury</h3><p class="iv">an octave and a minor third</p><span class="mel"><img class="m0" src="img/mel-mercury.png" alt="Kepler's printed melody for Mercury" decoding="async"><img class="m1" src="img/mel-mercury.png" alt="" aria-hidden="true" decoding="async"></span><p class="lede">The soprano leaps the whole span in eighty-eight days.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="myst" id="myst">
+    <div class="stage2">
+      <img class="plate" id="plate" src="img/plate.png" width="704" height="774" alt="Kepler's 1596 engraving of the five perfect solids nested between the planetary spheres">
+      <canvas id="solids" role="img" aria-label="The five Platonic solids nested between the six planetary spheres, turning in light"></canvas>
+      <header class="mhead" id="mhead">
+        <h2 class="fill">Mysterium<em>Cosmographicum</em></h2>
+        <p class="lede">In 1596 Kepler fitted the five perfect solids between the six spheres.</p>
+      </header>
+      <div class="names">
+        <h3 class="sn fill" style="--a:rgb(214,192,146);--b:rgb(228,150,102)">Cube</h3>
+        <h3 class="sn fill" style="--a:rgb(228,150,102);--b:rgb(234,88,66)">Tetrahedron</h3>
+        <h3 class="sn fill" style="--a:rgb(234,88,66);--b:rgb(88,172,214)">Dodecahedron</h3>
+        <h3 class="sn fill" style="--a:rgb(88,172,214);--b:rgb(242,228,202)">Icosahedron</h3>
+        <h3 class="sn fill" style="--a:rgb(242,228,202);--b:rgb(162,172,255)">Octahedron</h3>
+      </div>
+    </div>
+  </section>
+
+  <section class="clock" id="clock">
+    <div class="cwrap">
+      <h2><span class="fill">Instar</span><em class="fill">horologii</em></h2>
+      <figure class="globe" id="globe">
+        <img class="g0" src="img/globe.webp" width="1102" height="1400" alt="Gerhard Emmoser's celestial globe with clockwork, 1579: a silver star globe ringed in gilded brass and carried by Pegasus">
+        <img class="g1" src="img/globe.webp" width="1102" height="1400" alt="" aria-hidden="true">
+      </figure>
+      <div class="ctext"><p class="lede">In 1605 Kepler wrote that the heavens run like a clock.</p></div>
+    </div>
+  </section>
+
+  <section class="mars" id="mars">
+    <div class="stage3">
+      <img class="mimg" id="mimg" src="img/mars-1609.png" width="1060" height="964" alt="Kepler's 1609 diagram of the path of Mars as seen from Earth between 1580 and 1596">
+      <canvas id="mcanvas" role="img" aria-label="The path of Mars seen from Earth, 1580 to 1596, traced live over Kepler's diagram with the line of sight from Earth"></canvas>
+      <header class="ahead">
+        <h2 class="fill">Astronomia<em>Nova</em></h2>
+        <p class="lede">Seen from Earth, Mars loops back on itself. Its loops gave Kepler the ellipse.</p>
+      </header>
+      <p class="yr" id="myr" aria-hidden="true">MDLXXX</p>
+    </div>
+  </section>
+
+  <section class="chord" id="chord">
+    <img class="score" src="img/score.png" width="1550" height="545" alt="Kepler's printed melodies for Saturn, Jupiter, Mars, Earth, Venus and Mercury, Harmonices Mundi, 1619, page 207">
+    <canvas id="concord" aria-hidden="true"></canvas>
+    <p class="cline fill">Kepler suspected the six had sung in perfect concord only once, at the Creation.</p>
+    <button class="core" id="core" type="button" aria-label="Bring the six voices into concord" aria-pressed="false"></button>
+    <p class="foot">Images from NASA, ESA, JPL and the National Park Service, The Metropolitan Museum of Art, and Kepler's 1596, 1609 and 1619 plates via <a href="https://commons.wikimedia.org/wiki/File:Johannes_Kepler_-_Harmonices_Mundi_Libri_V.pdf" target="_blank" rel="noopener">Wikimedia Commons</a>.</p>
+  </section>
+</main>
+
+<script>
+{
+const TAU=Math.PI*2,PHI=(1+Math.sqrt(5))/2;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const DPR=Math.min(window.devicePixelRatio||1,2);
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const clamp=(x,a,b)=>x<a?a:x>b?b:x,lerp=(a,b,t)=>a+(b-a)*t,ease=(dt,k)=>1-Math.exp(-dt*k);
+const sm=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+const wrap=a=>((a+Math.PI)%TAU+TAU)%TAU-Math.PI;
+const mix=(a,b,t)=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t)];
+const rgba=(c,a)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${clamp(a,0,1).toFixed(3)})`;
+const GREY=[116,121,140];
+const ROM=[[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']];
+const roman=n=>{let s='';for(const [v,r] of ROM)while(n>=v){s+=r;n-=v}return s};
+
+/* Kepler's six planets: semi-major axis (AU), eccentricity, period (years), longitude of
+   perihelion and mean longitude at J2000 (degrees), the interval he assigned in Harmonices
+   Mundi V, and the pitch each voice sounds at perihelion (Hz). */
+const P=[
+ {n:'Saturn', a:9.537,e:.0539,T:29.457,wp:92.6,  L:49.94, c:[214,192,146],r:[4,5],  f:98.00, s:4.2},
+ {n:'Jupiter',a:5.203,e:.0484,T:11.862,wp:14.73, L:34.40, c:[228,150,102],r:[5,6],  f:123.47,s:4.8},
+ {n:'Mars',   a:1.524,e:.0934,T:1.881, wp:336.04,L:355.45,c:[234,88,66],  r:[2,3],  f:196.00,s:2.7},
+ {n:'Earth',  a:1,    e:.0167,T:1,     wp:102.94,L:100.46,c:[88,172,214], r:[15,16],f:392.00,s:2.9},
+ {n:'Venus',  a:.723, e:.0068,T:.6152, wp:131.53,L:181.98,c:[242,228,202],r:[24,25],f:329.63,s:2.8},
+ {n:'Mercury',a:.387, e:.2056,T:.2408, wp:77.46, L:252.25,c:[162,172,255],r:[5,12], f:783.99,s:2.1}
+];
+const NOW=(Date.now()-Date.UTC(2000,0,1,12))/864e5;
+const meanAnom=(p,d)=>(p.L-p.wp+360*d/(p.T*365.25))*Math.PI/180;
+for(const p of P){
+  p.w=p.wp*Math.PI/180;p.M=meanAnom(p,NOW);p.b=Math.sqrt(1-p.e*p.e);p.rr=p.r[1]/p.r[0];
+  p.Tmax=TAU*p.r[0]*Math.max(1,Math.round(10/p.r[0]));p.N=Math.round(p.Tmax/.034);p.lam=Math.log(5)/p.Tmax;
+  p.ring=p.M;p.ph=Math.PI/2;p.sn=0;p.snO=0;p.lt=mix(p.c,[255,255,255],.42);
+  p.img=new Image();p.img.decoding='async';p.img.src='img/'+p.n.toLowerCase()+'.jpg';
+}
+function kep(M,e){M=((M%TAU)+TAU)%TAU;let E=M+e*Math.sin(M);for(let k=0;k<5;k++)E-=(E-e*Math.sin(E)-M)/(1-e*Math.cos(E));return E}
+function pos(p,M){const E=kep(M,p.e);return[Math.cos(E)-p.e,p.b*Math.sin(E),1-p.e*Math.cos(E),E]}
+function helio(p,d){const q=pos(p,meanAnom(p,d)),c=Math.cos(p.w),s=Math.sin(p.w);return[p.a*(q[0]*c-q[1]*s),p.a*(q[0]*s+q[1]*c)]}
+function speed(p,r){const lo=((1-p.e)/(1+p.e))**2;return clamp((((1-p.e)/r)**2-lo)/(1-lo),0,1)}
+const pitch=(p,sn)=>p.f*Math.pow(p.r[0]/p.r[1],1-sn);
+
+function surface(cv){
+  const o={cv,ctx:cv.getContext('2d'),w:1,h:1};
+  const fit=()=>{o.w=Math.max(1,cv.clientWidth);o.h=Math.max(1,cv.clientHeight);cv.width=Math.round(o.w*DPR);cv.height=Math.round(o.h*DPR)};
+  fit();o.ro=new ResizeObserver(fit);o.ro.observe(cv);return o;
+}
+const PTR=[-1e4,-1e4];
+addEventListener('pointermove',e=>{PTR[0]=e.clientX;PTR[1]=e.clientY},{passive:true});
+
+/* the sky: one fragment shader behind everything; the pointer is a faint light of its own */
+const sky=(()=>{
+  const cv=$('#sky');let gl=null;
+  try{gl=cv.getContext('webgl',{alpha:false,antialias:false,depth:false,powerPreference:'low-power'})}catch(e){}
+  if(!gl)return null;
+  const vs='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+  const fs=`#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform vec2 uRes,uGlow,uPtr;uniform float uScale,uTime,uAmt,uScroll;uniform vec3 uTint;
+float h21(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}
+float nz(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1.,0.)),f.x),mix(h21(i+vec2(0.,1.)),h21(i+vec2(1.,1.)),f.x),f.y);}
+float fbm(vec2 p){float v=0.,a=.5;mat2 m=mat2(1.6,1.2,-1.2,1.6);for(int i=0;i<5;i++){v+=a*nz(p);p=m*p+3.1;a*=.5;}return v;}
+void main(){
+ vec2 vp=uRes/uScale;
+ vec2 fc=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y)/uScale;
+ vec2 p=(fc-.5*vp)/vp.y;
+ float t=uTime;
+ vec2 q=p*1.35+vec2(0.,uScroll*1.4);
+ float n=fbm(q+vec2(t*.011,-t*.007));
+ float m=fbm(q*1.9+n*1.6-vec2(t*.016,0.));
+ float haze=smoothstep(.42,1.05,m*.75+n*.45);
+ vec3 col=vec3(.010,.012,.022)+uTint*haze*.08+vec3(.03,.034,.06)*smoothstep(.45,1.,n)*.5;
+ vec2 g=(uGlow-.5*vp)/vp.y;
+ float d=length((p-g)*vec2(1.,1.2));
+ col+=uTint*(exp(-d*2.4)*.16+exp(-d*10.)*.1)*uAmt;
+ vec2 pp=(uPtr-.5*vp)/vp.y;
+ col+=vec3(.55,.6,.85)*exp(-length(p-pp)*9.)*.07*(.5+haze);
+ float s=p.x*.8+p.y*.6-.2+.06*sin(t*.05);
+ col+=uTint*exp(-s*s*70.)*.035*(.35+haze);
+ vec2 sp=fc+vec2(0.,uScroll*vp.y*.12);
+ vec2 cl=floor(sp/3.);
+ float hs=h21(cl);
+ float st=step(.987,hs)*pow(h21(cl+11.7),4.);
+ st*=smoothstep(.6,0.,length(fract(sp/3.)-.5));
+ st*=.55+.45*sin(t*(.6+hs*2.4)+hs*90.);
+ col+=vec3(.9,.93,1.)*st*(1.-haze*.6);
+ float v=smoothstep(1.3,.2,length(p*vec2(.82,1.)));
+ col*=.5+.5*v;
+ col+=(h21(gl_FragCoord.xy+fract(t))-.5)*.012;
+ gl_FragColor=vec4(col,1.);
+}`;
+  const sh=(type,src)=>{const o=gl.createShader(type);gl.shaderSource(o,src);gl.compileShader(o);return gl.getShaderParameter(o,gl.COMPILE_STATUS)?o:null};
+  const v=sh(gl.VERTEX_SHADER,vs),f=sh(gl.FRAGMENT_SHADER,fs);if(!v||!f)return null;
+  const pr=gl.createProgram();gl.attachShader(pr,v);gl.attachShader(pr,f);gl.linkProgram(pr);
+  if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return null;
+  gl.useProgram(pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  const loc=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+  const U={};for(const n of ['uRes','uScale','uTime','uTint','uGlow','uPtr','uAmt','uScroll'])U[n]=gl.getUniformLocation(pr,n);
+  const fit=()=>{const w=cv.clientWidth||innerWidth,h=cv.clientHeight||innerHeight,sc=Math.min(DPR*.75,Math.sqrt(1.3e6/(w*h)));cv.width=Math.round(w*sc);cv.height=Math.round(h*sc);gl.viewport(0,0,cv.width,cv.height)};
+  fit();const ro=new ResizeObserver(fit);ro.observe(cv);
+  return(t,tint,glow,amt,scroll,ptr)=>{
+    gl.uniform2f(U.uRes,cv.width,cv.height);gl.uniform1f(U.uScale,cv.width/(cv.clientWidth||innerWidth));
+    gl.uniform1f(U.uTime,t);gl.uniform3f(U.uTint,tint[0]/255,tint[1]/255,tint[2]/255);
+    gl.uniform2f(U.uGlow,glow[0],glow[1]);gl.uniform2f(U.uPtr,ptr[0],ptr[1]);gl.uniform1f(U.uAmt,amt);gl.uniform1f(U.uScroll,scroll);
+    gl.drawArrays(gl.TRIANGLES,0,3);
+  };
+})();
+
+/* a damped two-pendulum figure in the planet's ratio */
+const BUF=new Float32Array(10000);
+function harmo(ctx,cx,cy,S,p,ph,rot,rev,al,step,rr=p.rr,yph=0){
+  const n=Math.floor(p.N*rev/step);if(n<3)return;
+  const dt=p.Tmax/p.N*step,cr=Math.cos(rot),sr=Math.sin(rot);
+  for(let i=0;i<=n;i++){const t=i*dt,A=Math.exp(-p.lam*t),x=A*Math.sin(t*1.003+ph),y=A*Math.sin(rr*t+yph);BUF[i*2]=cx+(x*cr-y*sr)*S;BUF[i*2+1]=cy+(x*sr+y*cr)*S}
+  const ch=16,per=Math.ceil(n/ch);
+  for(let pass=0;pass<2;pass++){
+    ctx.lineWidth=pass?1:3.6;const col=pass?p.lt:p.c,am=pass?.72:.07;
+    for(let c=0;c<ch;c++){
+      const a=c*per,b=Math.min(n,a+per+1);if(b-a<2)break;
+      ctx.strokeStyle=rgba(col,am*al*(.16+.84*Math.exp(-p.lam*(a+b)/2*dt)));
+      ctx.beginPath();ctx.moveTo(BUF[a*2],BUF[a*2+1]);
+      for(let i=a+1;i<=b;i++)ctx.lineTo(BUF[i*2],BUF[i*2+1]);
+      ctx.stroke();
+    }
+  }
+  if(rev<1){const x=BUF[n*2],y=BUF[n*2+1],g=ctx.createRadialGradient(x,y,0,x,y,14);g.addColorStop(0,rgba(p.lt,.9*al));g.addColorStop(1,rgba(p.c,0));ctx.fillStyle=g;ctx.fillRect(x-14,y-14,28,28)}
+}
+
+/* a mission photograph as a sphere, lit from the direction (lx,ly) */
+function sphere(ctx,hold,p,x,y,r,lx,ly,al=1){
+  if(r<2.5)return;
+  const o=hold.orb||(hold.orb=document.createElement('canvas')),sz=Math.max(8,Math.ceil(r*2*DPR));
+  if(o.width!==sz){o.width=o.height=sz}
+  const g=o.getContext('2d'),h=sz/2,L=Math.hypot(lx,ly)||1,ux=lx/L,uy=ly/L;
+  g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.clearRect(0,0,sz,sz);
+  g.save();g.beginPath();g.arc(h,h,h,0,TAU);g.clip();
+  if(p.img.complete&&p.img.naturalWidth)g.drawImage(p.img,0,0,sz,sz);else{g.fillStyle=rgba(p.c,.55);g.fillRect(0,0,sz,sz)}
+  const tg=g.createLinearGradient(h+ux*h,h+uy*h,h-ux*h,h-uy*h);
+  tg.addColorStop(0,'rgba(3,4,10,0)');tg.addColorStop(.4,'rgba(3,4,10,.06)');tg.addColorStop(.6,'rgba(3,4,10,.84)');tg.addColorStop(1,'rgba(3,4,10,.94)');
+  g.fillStyle=tg;g.fillRect(0,0,sz,sz);
+  const lg=g.createRadialGradient(h,h,h*.55,h,h,h);lg.addColorStop(0,'rgba(0,0,0,0)');lg.addColorStop(1,'rgba(0,0,0,.5)');
+  g.fillStyle=lg;g.fillRect(0,0,sz,sz);g.restore();
+  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=al;ctx.drawImage(o,x-r,y-r,r*2,r*2);ctx.globalAlpha=1;
+  ctx.globalCompositeOperation='lighter';
+  const a=Math.atan2(uy,ux);ctx.beginPath();ctx.arc(x,y,r+.6,a-1.15,a+1.15);ctx.strokeStyle=rgba(p.lt,.55*al);ctx.lineWidth=1.2;ctx.stroke();
+  const ag=ctx.createRadialGradient(x,y,r*.98,x,y,r*1.5);ag.addColorStop(0,rgba(p.c,0));ag.addColorStop(.06,rgba(p.c,.24*al));ag.addColorStop(1,rgba(p.c,0));
+  ctx.fillStyle=ag;ctx.beginPath();ctx.arc(x,y,r*1.5,0,TAU);ctx.fill();
+}
+
+/* sound: six voices whose pitch follows each planet's speed along its ellipse */
+const A={ctx:null,on:false,touched:false,v:[],level:0,master:null,bus:null,wave:null,tickBuf:null};
+const snd=$('#snd'),bars=$$('#snd i');
+function initAudio(){
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw new Error('no audio');
+  const ctx=new AC(),master=ctx.createGain(),comp=ctx.createDynamicsCompressor(),bus=ctx.createGain(),dry=ctx.createGain(),wet=ctx.createGain(),rev=ctx.createConvolver();
+  master.gain.value=0;dry.gain.value=.7;wet.gain.value=.55;
+  const n=Math.floor(ctx.sampleRate*3.4),ir=ctx.createBuffer(2,n,ctx.sampleRate);
+  for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.6)}
+  rev.buffer=ir;
+  bus.connect(dry);dry.connect(comp);bus.connect(rev);rev.connect(wet);wet.connect(comp);comp.connect(master);master.connect(ctx.destination);
+  const re=new Float32Array([0,1,.36,.15,.09,.045,.02]),wave=ctx.createPeriodicWave(re,new Float32Array(re.length));
+  const lfo=ctx.createOscillator(),lg=ctx.createGain();lfo.frequency.value=4.7;lg.gain.value=3;lfo.connect(lg);lfo.start();
+  P.forEach((p,i)=>{
+    const o=ctx.createOscillator(),o2=ctx.createOscillator(),hm=ctx.createGain(),lp=ctx.createBiquadFilter(),g=ctx.createGain();
+    o.setPeriodicWave(wave);o2.type='sine';o2.detune.value=i%2?7:-7;hm.gain.value=.45;
+    lp.type='lowpass';lp.frequency.value=Math.min(5000,p.f*4.5);lp.Q.value=.5;g.gain.value=0;
+    o.frequency.value=o2.frequency.value=p.f;lg.connect(o.detune);lg.connect(o2.detune);
+    o.connect(lp);o2.connect(hm);hm.connect(lp);lp.connect(g);g.connect(bus);o.start();o2.start();
+    A.v.push({o,o2,g});
+  });
+  const tn=Math.floor(ctx.sampleRate*.05),tb=ctx.createBuffer(1,tn,ctx.sampleRate),td=tb.getChannelData(0);
+  for(let i=0;i<tn;i++){const s=i/ctx.sampleRate;td[i]=((Math.random()*2-1)*.6+Math.sin(TAU*2300*s)*.5)*Math.exp(-s/.006)}
+  Object.assign(A,{ctx,master,bus,wave,tickBuf:tb});
+}
+function setSound(on){
+  if(on&&!A.ctx){try{initAudio()}catch(e){return}}
+  A.on=on;snd.setAttribute('aria-pressed',on);
+  if(A.ctx){if(on&&A.ctx.state!=='running')A.ctx.resume().catch(()=>{});A.master.gain.setTargetAtTime(on&&!document.hidden?.5:0,A.ctx.currentTime,on?.6:.25)}
+}
+const wake=()=>{if(!A.touched&&!A.on)setSound(true)};
+snd.addEventListener('click',()=>{A.touched=true;setSound(!A.on)});
+document.addEventListener('visibilitychange',()=>{if(A.ctx)A.master.gain.setTargetAtTime(A.on&&!document.hidden?.5:0,A.ctx.currentTime,.2)});
+function tick(){
+  if(!A.ctx||!A.on)return;
+  const s=A.ctx.createBufferSource(),g=A.ctx.createGain();s.buffer=A.tickBuf;g.gain.value=.22;s.connect(g);g.connect(A.bus);s.start();
+}
+/* the clock strikes: a small bell on Kepler's G */
+function bell(){
+  if(!A.ctx||!A.on)return;
+  const c=A.ctx,t=c.currentTime;
+  for(const [r,g0,d] of [[1,.3,3.4],[2,.17,2.4],[2.76,.11,1.7],[4.07,.07,1.1],[5.43,.04,.7]]){
+    const o=c.createOscillator(),g=c.createGain();o.frequency.value=196*r;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(g0,t+.008);g.gain.exponentialRampToValueAtTime(.0005,t+d);
+    o.connect(g);g.connect(A.bus);o.start(t);o.stop(t+d+.05);
+  }
+}
+/* a plucked planet sings its interval: aphelion pitch rising to perihelion and back */
+function sing(p){
+  if(!A.ctx||!A.on)return;
+  const c=A.ctx,t=c.currentTime,o=c.createOscillator(),g=c.createGain(),lo=p.f*p.r[0]/p.r[1];
+  o.setPeriodicWave(A.wave);o.frequency.setValueAtTime(lo,t);o.frequency.setValueAtTime(lo,t+.35);o.frequency.exponentialRampToValueAtTime(p.f,t+.75);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(p.f<150?.5:.28,t+.03);g.gain.exponentialRampToValueAtTime(.0008,t+2.6);
+  o.connect(g);g.connect(A.bus);o.start(t);o.stop(t+2.7);
+}
+
+/* hero: the orrery, set to today's sky; drag to travel through the years */
+const H=Object.assign(surface($('#orrery')),{el:$('#hero'),mw:$('#mw'),yr:$('#yr'),tag:$('#tag'),title:$('#title'),hover:-1,fa:P.map(()=>0),any:0,pts:P.map(()=>[-99,-99]),sun:[0,0],sim:NOW,vel:0,drag:null,year:0,chs:[],tw:0});
+for(const l of H.title.children){const s=l.textContent;l.textContent='';for(const ch of s){const sp=document.createElement('span');sp.textContent=ch;sp.setAttribute('aria-hidden','true');l.appendChild(sp);H.chs.push({el:sp,x:0,y:0,col:''})}}
+const disp=a=>Math.pow(a/9.537,.45);
+const hgeo=()=>{const {w,h}=H,mob=w<760;return{cx:w*.5,cy:h*(mob?.36:.4),R:mob?w*.48:Math.min(w*.46,h*1.1),tilt:mob?.55:.33,rot:mob?-.1:-.13}};
+function measure(){const hr=H.el.getBoundingClientRect();for(const c of H.chs){const r=c.el.getBoundingClientRect();c.x=r.left+r.width/2-hr.left;c.y=r.top+r.height*.55-hr.top}}
+const D0=(1571-2000)*365.25,D1=(2400-2000)*365.25;
+function drawHero(dt,t){
+  const {ctx,w,h}=H,G=hgeo(),cr=Math.cos(G.rot),sr=Math.sin(G.rot);
+  if(!H.drag){H.sim+=H.vel*dt;H.vel*=Math.pow(.03,dt)}
+  H.sim=clamp(H.sim+dt*365.25/(reduce?160:24),D0,D1);
+  for(const p of P){p.M=meanAnom(p,H.sim);p.snO=speed(p,pos(p,p.M)[2])}
+  const yr=Math.floor(2000+H.sim/365.25);
+  if(yr!==H.year){H.year=yr;H.yr.textContent=roman(yr);H.yr.classList.toggle('k1619',yr===1619)}
+  H.yr.classList.toggle('live',!!H.drag||Math.abs(H.vel)>200);
+  const pj=(x,y)=>{const yt=y*G.tilt;return[G.cx+x*cr-yt*sr,G.cy+x*sr+yt*cr]};
+  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,w,h);ctx.globalCompositeOperation='lighter';
+  const rev=reduce?1:sm(.15,2.6,t);
+  H.any=lerp(H.any,H.hover>=0?1:0,ease(dt,6));
+  H.sun=pj(0,0);
+  const [sx0,sy0]=H.sun,SR=G.R*.2,sg=ctx.createRadialGradient(sx0,sy0,0,sx0,sy0,SR);
+  sg.addColorStop(0,'rgba(255,248,232,.6)');sg.addColorStop(.08,'rgba(255,236,206,.22)');sg.addColorStop(.4,'rgba(255,226,190,.05)');sg.addColorStop(1,'rgba(255,226,190,0)');
+  ctx.fillStyle=sg;ctx.fillRect(sx0-SR,sy0-SR,SR*2,SR*2);
+  ctx.fillStyle='rgba(255,252,244,.95)';ctx.beginPath();ctx.arc(sx0,sy0,3.2,0,TAU);ctx.fill();
+  const fast=clamp(Math.abs(H.vel)/3000,0,1);
+  P.forEach((p,i)=>{
+    const f=H.fa[i]=lerp(H.fa[i],H.hover===i?1:0,ease(dt,6));
+    const dim=H.any*(1-f),A_=G.R*disp(p.a),col=mix(p.c,GREY,dim*.9),cw=Math.cos(p.w),sw=Math.sin(p.w);
+    const op=(x,y)=>pj((x*cw-y*sw)*A_,(x*sw+y*cw)*A_);
+    const seg=180,up=Math.round(seg*clamp(rev*1.35-i*.07,0,1));
+    if(up>1){
+      ctx.beginPath();
+      for(let k=0;k<=up;k++){const E=k/seg*TAU,q=op(Math.cos(E)-p.e,p.b*Math.sin(E));k?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])}
+      ctx.strokeStyle=rgba(col,.2+.4*f-.09*dim+.12*fast);ctx.lineWidth=.9+.6*f;ctx.stroke();
+    }
+    const pa=sm(.3,.9,rev);if(pa<=0)return;
+    const lt=mix(p.lt,GREY,dim*.85),n=26,TL=.9+fast*2.2;let prev=null;
+    for(let k=0;k<=n;k++){
+      const q=pos(p,p.M-TL*(1-k/n)*Math.sign(H.vel||1)),s=op(q[0],q[1]);
+      if(prev){ctx.beginPath();ctx.moveTo(prev[0],prev[1]);ctx.lineTo(s[0],s[1]);ctx.strokeStyle=rgba(lt,pa*(k/n)*(.45+.45*f+.3*fast));ctx.lineWidth=1.3+f;ctx.stroke()}
+      prev=s;
+    }
+    const [x,y]=prev;H.pts[i]=prev;
+    const rg=p.s*(5+3*f),g=ctx.createRadialGradient(x,y,0,x,y,rg);
+    g.addColorStop(0,rgba(lt,pa*.95));g.addColorStop(.25,rgba(col,pa*(.35+.3*f)));g.addColorStop(1,rgba(col,0));
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,rg,0,TAU);ctx.fill();
+    if(i===0){ctx.beginPath();ctx.ellipse(x,y,p.s*2.7,p.s*2.7*G.tilt*1.15,G.rot,0,TAU);ctx.strokeStyle=rgba(col,pa*(.45+.3*f));ctx.lineWidth=1;ctx.stroke()}
+    if(f>.04){p.hh=p.hh||{};sphere(ctx,p.hh,p,x,y,lerp(p.s,16,f),sx0-x,sy0-y,f)}
+  });
+  if(H.hover>=0){const [x,y]=H.pts[H.hover],left=x+H.tw+34>w?x-H.tw-20:x+20;H.tag.style.transform=`translate(${left.toFixed(1)}px,${(y-48).toFixed(1)}px)`}
+  /* every letter of the title is lit by the Sun and by whichever planet passes near it */
+  const sunR=G.R*.62;
+  for(const c of H.chs){
+    let r=112,g=118,b=152,best=0,bc=null;
+    const ds=Math.hypot(c.x-sx0,c.y-sy0),ks=1.2*Math.exp(-((ds/sunR)**2))*(reduce?1:sm(0,2.6,t));
+    r+=255*ks*.62;g+=240*ks*.62;b+=214*ks*.62;
+    P.forEach((p,i)=>{const q=H.pts[i],d=Math.hypot(c.x-q[0],c.y-q[1]),f=H.fa[i],rad=70+110*f,k=(.75+1.1*f)*Math.exp(-((d/rad)**2));r+=p.lt[0]*k*.8;g+=p.lt[1]*k*.8;b+=p.lt[2]*k*.8;if(k>best){best=k;bc=p.c}});
+    const col=`rgb(${Math.min(255,r)|0},${Math.min(255,g)|0},${Math.min(255,b)|0})`;
+    if(col!==c.col){c.col=col;c.el.style.color=col;c.el.style.textShadow=best>.12?`0 0 ${(18+40*best).toFixed(0)}px ${rgba(bc,Math.min(.7,best*.8))}`:''}
+  }
+  const px=(PTR[0]/innerWidth-.5)*-18,py=(PTR[1]/innerHeight-.5)*-12;
+  H.mw.style.setProperty('--px',(PTR[0]<-9e3?0:px).toFixed(1)+'px');H.mw.style.setProperty('--py',(PTR[0]<-9e3?0:py).toFixed(1)+'px');
+}
+function pick(x,y,th){let bi=-1,bd=th*th;H.pts.forEach((s,i)=>{const d=(s[0]-x)**2+(s[1]-y)**2;if(d<bd){bd=d;bi=i}});return bi}
+function setHover(i){
+  if(i===H.hover)return;H.hover=i;
+  if(i>=0){H.tag.textContent=P[i].n;H.tag.style.color=rgba(P[i].lt,1);H.tw=H.tag.offsetWidth}
+  H.tag.classList.toggle('on',i>=0);H.cv.style.cursor=i>=0?'pointer':'';
+}
+const local=e=>{const r=H.cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+const canHover=matchMedia('(hover:hover)').matches;
+H.cv.addEventListener('pointerdown',e=>{const [x,y]=local(e);H.drag={x:e.clientX,y:e.clientY,lx:x,ly:y,moved:0,t:performance.now()};if(e.pointerType==='mouse')H.cv.setPointerCapture(e.pointerId)});
+H.cv.addEventListener('pointermove',e=>{
+  const d=H.drag;
+  if(d){
+    const dx=e.clientX-d.x;d.moved+=Math.abs(dx)+Math.abs(e.clientY-d.y);d.x=e.clientX;d.y=e.clientY;
+    if(d.moved>6){const now=performance.now(),dd=dx*9;H.sim=clamp(H.sim+dd,D0,D1);H.vel=lerp(H.vel,clamp(dd/Math.max(.008,(now-d.t)/1000),-15000,15000),.5);d.t=now;H.cv.style.cursor='grabbing';setHover(-1)}
+    return;
+  }
+  if(e.pointerType==='mouse')setHover(pick(...local(e),36));
+});
+function heroUp(e){
+  const d=H.drag;if(!d)return;H.drag=null;H.cv.style.cursor='';
+  if(e.type==='pointerup'&&d.moved<=6){const i=pick(d.lx,d.ly,48);if(i<0)setHover(-1);else if(canHover||i===H.hover)goVoice(i);else setHover(i)}
+  else if(performance.now()-d.t>120)H.vel=0;
+}
+H.cv.addEventListener('pointerup',heroUp);H.cv.addEventListener('pointercancel',heroUp);
+H.cv.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&!H.drag)setHover(-1)});
+
+/* the six voices */
+const V={el:$('#voices'),wheel:$('#wheel'),figs:$$('.fig').map(cv=>Object.assign(surface(cv),{rev:0,ad:9,vis:false,flash:0})),arts:$$('.voice'),bigs:$$('.voice .big'),bgs:$$('.vbg i'),mels:$$('.voice .mel'),p:0,last:-1,bend:[0,0],tb:[0,0],ptr:[0,0],pin:false,pa:0};
+function goVoice(i){const top=scrollY+V.el.getBoundingClientRect().top+(V.el.offsetHeight-innerHeight)*i/5+1;scrollTo({top,behavior:reduce?'auto':'smooth'})}
+V.wheel.addEventListener('pointermove',e=>{const f=V.figs[Math.round(V.p)],r=f.cv.getBoundingClientRect(),u=(e.clientX-r.left)/r.width,v=(e.clientY-r.top)/r.height;V.tb=[clamp(u-.5,-.7,.7),clamp(v-.5,-.7,.7)];V.ptr=[u*f.w,v*f.w];V.pin=e.pointerType==='mouse'});
+V.wheel.addEventListener('pointerleave',()=>{V.tb=[0,0];V.pin=false});
+V.wheel.addEventListener('click',()=>{const i=Math.round(V.p),f=V.figs[i];f.rev=0;f.flash=1;wake();sing(P[i])});
+function updVoices(dt){
+  const r=V.el.getBoundingClientRect(),span=Math.max(1,r.height-innerHeight),tg=clamp(-r.top/span,0,1)*5;
+  V.p=reduce||!dt?tg:lerp(V.p,tg,ease(dt,6));
+  if(Math.abs(V.p-V.last)<1e-4)return;V.last=V.p;
+  const mob=innerWidth<761;
+  V.figs.forEach((f,i)=>{
+    const d=i-V.p,ad=Math.abs(d),k=sm(0,1,ad),k2=sm(1,2,ad),st=f.cv.style;
+    f.ad=ad;f.vis=ad<2.05;
+    const s=lerp(1,.3,k)-.1*k2,ty=d*f.w*(mob?.5:.66),tx=mob?0:-sm(0,1.6,ad)*f.w*.2;
+    st.transform=`translate3d(${tx.toFixed(1)}px,${ty.toFixed(1)}px,0) scale(${s.toFixed(4)})`;
+    st.opacity=f.vis?(1-.5*k-.5*k2).toFixed(3):'0';
+    st.filter=ad<.01?'none':`blur(${(k*5+k2*5).toFixed(2)}px) saturate(${(1-.85*k).toFixed(3)}) brightness(${(1-.45*k).toFixed(3)})`;
+    st.visibility=f.vis?'visible':'hidden';
+    V.bgs[i].style.opacity=((1-sm(0,.9,ad))*.36).toFixed(3);
+  });
+  V.arts.forEach((a,i)=>{
+    const d=i-V.p,ad=Math.abs(d),o=1-sm(.06,.6,ad),st=a.style;
+    st.opacity=o.toFixed(3);st.transform=`translateY(calc(-50% + ${(d*44).toFixed(1)}px))`;
+    st.filter=ad<.01?'none':`blur(${Math.min(10,ad*14).toFixed(1)}px)`;st.visibility=o<.01?'hidden':'visible';
+    a.setAttribute('aria-hidden',o<.5?'true':'false');
+    V.bigs[i].style.letterSpacing=(-.06+.5*sm(0,.6,ad)).toFixed(3)+'em';
+  });
+}
+function drawFig(f,p,E,dt,bend,act){
+  const {ctx,w}=f,c=w/2,R=w*.46,b=R*p.b,rp=R*.31;
+  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,w,w);ctx.globalCompositeOperation='lighter';
+  const g=ctx.createRadialGradient(c,c,rp*.9,c,c,R*1.02);g.addColorStop(0,rgba(p.c,.12));g.addColorStop(.5,rgba(p.c,.035));g.addColorStop(1,rgba(p.c,0));
+  ctx.fillStyle=g;ctx.fillRect(0,0,w,w);
+  harmo(ctx,c,c,R*.8,p,p.ph+bend[0]*2.6,0,f.rev,1,1,p.rr,bend[1]*2.6);
+  const cw=Math.cos(p.w),sw=Math.sin(p.w),ex=R*Math.cos(E),ey=b*Math.sin(E),bx=c+ex*cw-ey*sw,by=c+ex*sw+ey*cw;
+  sphere(ctx,f,p,c,c,rp,bx-c,by-c);
+  if(f.flash>0){
+    const k=1-f.flash,rr=lerp(rp,R*1.15,Math.sqrt(k));
+    ctx.beginPath();ctx.arc(c,c,rr,0,TAU);ctx.strokeStyle=rgba(p.lt,f.flash*.8);ctx.lineWidth=1+3*f.flash;ctx.stroke();
+    f.flash=Math.max(0,f.flash-dt*.9);
+  }
+  ctx.save();ctx.translate(c,c);ctx.rotate(p.w);
+  ctx.lineWidth=1;ctx.strokeStyle=rgba(p.c,.17);ctx.beginPath();ctx.ellipse(0,0,R,b,0,0,TAU);ctx.stroke();
+  ctx.strokeStyle=rgba(p.lt,.55);ctx.beginPath();ctx.moveTo(R-8,0);ctx.lineTo(R+8,0);ctx.moveTo(-R-4,0);ctx.lineTo(-R+4,0);ctx.stroke();
+  for(let k=0;k<28;k++){
+    const e0=kep(p.ring-1.2*(1-k/28),p.e),e1=kep(p.ring-1.2*(1-(k+1)/28),p.e);
+    ctx.strokeStyle=rgba(p.lt,.8*k/28);ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(R*Math.cos(e0),b*Math.sin(e0));ctx.lineTo(R*Math.cos(e1),b*Math.sin(e1));ctx.stroke();
+  }
+  ctx.restore();
+  const pg=ctx.createRadialGradient(bx,by,0,bx,by,20);pg.addColorStop(0,'rgba(255,253,246,1)');pg.addColorStop(.18,rgba(p.lt,.6));pg.addColorStop(1,rgba(p.c,0));
+  ctx.fillStyle=pg;ctx.fillRect(bx-20,by-20,40,40);
+  /* the pointer holds the pendulum: a ring of light on a thread to the planet */
+  if(act&&V.pa>.01){
+    const [x,y]=V.ptr,a=V.pa;
+    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(c,c);ctx.strokeStyle=rgba(p.c,.16*a);ctx.lineWidth=1;ctx.stroke();
+    const g2=ctx.createRadialGradient(x,y,0,x,y,46);g2.addColorStop(0,rgba(p.lt,.22*a));g2.addColorStop(1,rgba(p.c,0));ctx.fillStyle=g2;ctx.fillRect(x-46,y-46,92,92);
+    ctx.beginPath();ctx.arc(x,y,16+3*Math.sin(performance.now()/380),0,TAU);ctx.strokeStyle=rgba(p.lt,.85*a);ctx.lineWidth=1;ctx.stroke();
+  }
+}
+function drawVoices(dt,frame){
+  const act=Math.round(V.p);
+  V.bend[0]=lerp(V.bend[0],V.tb[0],ease(dt,3));V.bend[1]=lerp(V.bend[1],V.tb[1],ease(dt,3));V.pa=lerp(V.pa,V.pin?1:0,ease(dt,8));
+  V.figs.forEach((f,i)=>{
+    const p=P[i];
+    if(!f.vis){if(f.ad>1.9)f.rev=0;return}
+    p.ring+=dt*TAU/(reduce?40:9);
+    const q=pos(p,p.ring);p.sn=speed(p,q[2]);
+    p.ph+=dt*(.04+.32*p.sn)*(reduce?.2:1);
+    if(f.ad<1)V.mels[i].style.setProperty('--h',((((p.ring-Math.PI)/TAU)%1+1)%1).toFixed(3));
+    if(f.ad<1.3)f.rev=Math.min(1,f.rev+dt/(reduce?.01:2.4));
+    if(i!==act&&frame%3)return;
+    drawFig(f,p,q[3],dt,i===act?V.bend:[0,0],i===act);
+  });
+}
+
+/* mysterium: five solids between six spheres */
+const sg=[-1,1],cube=[],dod=[],ico=[];
+for(const a of sg)for(const b of sg){for(const c of sg)cube.push([a,b,c]);ico.push([0,a,b*PHI],[a,b*PHI,0],[a*PHI,0,b]);dod.push([0,a/PHI,b*PHI],[a/PHI,b*PHI,0],[a*PHI,0,b/PHI])}
+dod.push(...cube);
+const tetra=[[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]],octa=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+function solid(n,v,k){
+  const m=Math.hypot(...v[0]),vn=v.map(q=>q.map(c=>c/m)),D=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);let md=1e9;const e=[];
+  for(let i=0;i<vn.length;i++)for(let j=i+1;j<vn.length;j++)md=Math.min(md,D(vn[i],vn[j]));
+  for(let i=0;i<vn.length;i++)for(let j=i+1;j<vn.length;j++)if(D(vn[i],vn[j])<md*1.01)e.push([i,j]);
+  return{n,v:vn,e,k};
+}
+/* each solid's inradius over circumradius sets the next sphere */
+const SOL=[solid('Cube',cube,1/Math.sqrt(3)),solid('Tetrahedron',tetra,1/3),solid('Dodecahedron',dod,.7946545),solid('Icosahedron',ico,.7946545),solid('Octahedron',octa,1/Math.sqrt(3))];
+const SPH=[1];{let r=1;for(const s of SOL){s.R=r;r*=s.k;SPH.push(r)}}
+const MY=Object.assign(surface($('#solids')),{el:$('#myst'),plate:$('#plate'),head:$('#mhead'),names:$$('.sn'),q:0,yaw:.6,pitch:.42,spin:0,drag:null,fw:[1,0,0,0,0],pf:P.map((_,i)=>i<2?1:0),cx:0,cy:0,tint:GREY});
+function drawMyst(dt,t){
+  const r=MY.el.getBoundingClientRect(),span=Math.max(1,r.height-innerHeight),tq=clamp(-r.top/span,0,1);
+  MY.q=reduce?tq:lerp(MY.q,tq,ease(dt,5));
+  const u=MY.q*4,k=Math.min(3,Math.floor(u)),e=sm(.15,.85,u-k);
+  const z=Math.exp(lerp(Math.log(.94/SOL[k].R),Math.log(.94/SOL[k+1].R),e));
+  const {ctx,w,h}=MY,mob=w<760,cx=MY.cx=w*(mob?.5:.6),cy=MY.cy=h*(mob?.54:.5),S0=Math.min(w*(mob?.44:.36),h*.4),S=S0*z,diag=Math.hypot(w,h);
+  if(!MY.drag){MY.yaw+=dt*(reduce?.03:.12)+MY.spin;MY.spin*=Math.pow(.05,dt)}
+  MY.fw=SOL.map((_,i)=>1-sm(.1,.6,Math.abs(u-i)));
+  MY.pf=SPH.map((_,i)=>Math.max(MY.fw[i]||0,MY.fw[i-1]||0));
+  const live=.18+.82*sm(.01,.12,MY.q);
+  /* the 1596 engraving: its outer sphere sits on Saturn's, then dissolves as the descent begins */
+  const pw=S*.9/.44,pv=1-sm(0,.13,MY.q),ps=MY.plate.style;
+  ps.opacity=(pv*.55).toFixed(3);ps.visibility=pv<.01?'hidden':'visible';
+  ps.transform=`translate(${(cx-pw*.48).toFixed(1)}px,${(cy-pw*.38).toFixed(1)}px) scale(${(pw/704).toFixed(4)})`;
+  ps.filter=`blur(${(MY.q*30).toFixed(1)}px)`;
+  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,w,h);ctx.globalCompositeOperation='lighter';
+  const cp=Math.cos(MY.pitch),sp=Math.sin(MY.pitch),ry=Math.abs(sp),front=sp>=0?[0,Math.PI]:[Math.PI,TAU],back=sp>=0?[Math.PI,TAU]:[0,Math.PI];
+  SPH.forEach((rad,i)=>{
+    const pr=rad*S;if(pr>diag*.8||pr<1.2)return;
+    const pf=MY.pf[i],p=P[i],col=mix(GREY,p.c,.3+.7*pf);
+    const g=ctx.createRadialGradient(cx,cy,pr*.7,cx,cy,pr);g.addColorStop(0,rgba(col,0));g.addColorStop(1,rgba(col,(.025+.08*pf)*live));
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,pr,0,TAU);ctx.fill();
+    ctx.strokeStyle=rgba(col,(.08+.3*pf)*live);ctx.lineWidth=1;ctx.stroke();
+    ctx.beginPath();ctx.ellipse(cx,cy,pr,pr*ry,0,front[0],front[1]);ctx.strokeStyle=rgba(col,(.06+.3*pf)*live);ctx.stroke();
+    ctx.beginPath();ctx.ellipse(cx,cy,pr,pr*ry,0,back[0],back[1]);ctx.strokeStyle=rgba(col,(.03+.1*pf)*live);ctx.stroke();
+    const th=t*.7/Math.pow(p.T,.33)+i*1.3,x1=Math.cos(th),z1=Math.sin(th),px=cx+x1*pr,py=cy+z1*sp*pr,dep=.4+.6*(z1*cp+1)/2,rr=3+4*pf;
+    if(pf>.3&&pr>60){p.mh=p.mh||{};sphere(ctx,p.mh,p,px,py,rr*1.7,cx-px,cy-py,live)}
+    else{const pg=ctx.createRadialGradient(px,py,0,px,py,rr*3);pg.addColorStop(0,rgba(p.lt,dep*live));pg.addColorStop(.3,rgba(p.c,.4*dep*live));pg.addColorStop(1,rgba(p.c,0));ctx.fillStyle=pg;ctx.fillRect(px-rr*3,py-rr*3,rr*6,rr*6)}
+  });
+  SOL.forEach((s,i)=>{
+    const pr=s.R*S;if(pr*s.k>diag*.55||pr<2)return;
+    const f=MY.fw[i],yaw=MY.yaw*(1+.18*i)+i*.7,cY=Math.cos(yaw),sY=Math.sin(yaw);
+    const pts=s.v.map(v=>{const x1=v[0]*cY+v[2]*sY,z1=-v[0]*sY+v[2]*cY,y2=v[1]*cp-z1*sp,z2=v[1]*sp+z1*cp;return[cx+x1*pr,cy-y2*pr,z2]});
+    const col=mix(GREY,[255,248,236],.25+.75*f),glow=mix(P[i].c,P[i+1].c,.5);
+    const passes=f>.05?[[5,.07,glow],[1.1,.9,col]]:[[1,.9,col]];
+    for(const [lw,am,cc] of passes){
+      ctx.lineWidth=lw;
+      for(const [a,b] of s.e){const A_=pts[a],B=pts[b],dz=(A_[2]+B[2])/2;ctx.strokeStyle=rgba(cc,am*(.14+.52*f)*(.35+.65*(dz+1)/2)*live);ctx.beginPath();ctx.moveTo(A_[0],A_[1]);ctx.lineTo(B[0],B[1]);ctx.stroke()}
+    }
+    if(f>.05)for(const v of pts)if(v[2]>.2){const gg=ctx.createRadialGradient(v[0],v[1],0,v[0],v[1],7);gg.addColorStop(0,rgba([255,250,240],f*v[2]*.8*live));gg.addColorStop(1,'rgba(255,250,240,0)');ctx.fillStyle=gg;ctx.fillRect(v[0]-7,v[1]-7,14,14)}
+  });
+  MY.head.style.opacity=(1-.72*sm(.03,.22,MY.q)).toFixed(3);
+  MY.names.forEach((n,i)=>{const f=MY.fw[i]*live,d=u-i;n.style.opacity=f.toFixed(3);n.style.transform=`translateY(${(d*-30).toFixed(1)}px)`;n.style.letterSpacing=(-.035+.3*Math.min(1,Math.abs(d))).toFixed(3)+'em';n.style.visibility=f<.01?'hidden':'visible'});
+  let mt=[0,0,0],ms=0;MY.fw.forEach((f,i)=>{const c=mix(P[i].c,P[i+1].c,.5);mt=[mt[0]+c[0]*f,mt[1]+c[1]*f,mt[2]+c[2]*f];ms+=f});
+  MY.tint=ms>0?mt.map(v=>v/ms):GREY;
+}
+MY.cv.addEventListener('pointerdown',e=>{MY.drag={x:e.clientX,y:e.clientY,m:0};MY.cv.setPointerCapture?.(e.pointerId);MY.cv.classList.add('grab')});
+MY.cv.addEventListener('pointermove',e=>{
+  if(!MY.drag)return;const dx=e.clientX-MY.drag.x,dy=e.clientY-MY.drag.y;MY.drag.x=e.clientX;MY.drag.y=e.clientY;MY.drag.m+=Math.abs(dx)+Math.abs(dy);
+  MY.yaw+=dx*.006;MY.spin=dx*.0012;if(e.pointerType==='mouse')MY.pitch=clamp(MY.pitch+dy*.004,-1.2,1.2);
+});
+/* a click without a drag descends to the next solid */
+MY.cv.addEventListener('pointerup',()=>{
+  if(!MY.drag||MY.drag.m>6)return;
+  const r=MY.el.getBoundingClientRect(),span=r.height-innerHeight,k=Math.round(MY.q*4)+1;
+  scrollTo({top:k>4?scrollY+CL.el.getBoundingClientRect().top:scrollY+r.top+span*k/4+1,behavior:reduce?'auto':'smooth'});
+});
+const endDrag=()=>{MY.drag=null;MY.cv.classList.remove('grab')};
+for(const n of ['pointerup','pointercancel','lostpointercapture'])MY.cv.addEventListener(n,endDrag);
+
+/* instar horologii: a raking light that steps once a second, unless the visitor holds it */
+const CL={el:$('#clock'),fig:$('#globe'),mx:.3,my:.3,tx:.3,ty:.3,ptr:-1e9,tick:-1,st:0,sa:0,ss:0,bell:0};
+CL.fig.addEventListener('click',()=>{wake();CL.st=performance.now();CL.sa=Math.atan2((CL.my-.4)/.27,(CL.mx-.5)/.36);CL.ss=0;CL.bell=0});
+CL.el.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=CL.fig.getBoundingClientRect();CL.tx=(e.clientX-r.left)/r.width;CL.ty=(e.clientY-r.top)/r.height;CL.ptr=performance.now()});
+function drawClock(dt,t,now,wt){
+  let rad=40,fl=0,kk=7;
+  /* struck: the light runs once round the globe, ticking the hours, then the whole sphere is lit and the bell sounds */
+  if(CL.st){
+    const e=(now-CL.st)/1000;
+    if(e<2.8){
+      const k=sm(0,1.5,e),ang=CL.sa+k*TAU,s=Math.floor(k*12),b=Math.sin(Math.PI*clamp((e-.9)/1.9,0,1));
+      CL.tx=.5+.36*Math.cos(ang);CL.ty=.4+.27*Math.sin(ang);kk=40;
+      if(s!==CL.ss){CL.ss=s;if(s>0&&s<12)tick()}
+      if(e>1.5&&!CL.bell){CL.bell=1;bell()}
+      rad=40+80*b;fl=b+.4*(1-sm(0,.5,e));
+    }else CL.st=0;
+  }
+  else if(now-CL.ptr>2200){
+    const s=Math.floor(t);if(s!==CL.tick){CL.tick=s;if(wt>.5)tick()}
+    const ang=reduce?-2.3:(s+sm(0,.32,t-s))*TAU/24-1.9;
+    CL.tx=.5+.36*Math.cos(ang);CL.ty=.4+.27*Math.sin(ang);
+  }
+  CL.mx=lerp(CL.mx,CL.tx,ease(dt,kk));CL.my=lerp(CL.my,CL.ty,ease(dt,kk));
+  CL.fig.style.setProperty('--rad',rad.toFixed(1)+'%');CL.fig.style.setProperty('--fl',fl.toFixed(3));
+  CL.fig.style.setProperty('--mx',(CL.mx*100).toFixed(2)+'%');CL.fig.style.setProperty('--my',(CL.my*100).toFixed(2)+'%');
+}
+
+/* astronomia nova: Mars as seen from Earth, 1580 to 1596, the span of Kepler's own diagram */
+const MA=Object.assign(surface($('#mcanvas')),{el:$('#mars'),img:$('#mimg'),yr:$('#myr'),q:0,year:0,eh:{},mh:{},ptr:null,hl:0});
+MA.cv.addEventListener('pointermove',e=>{const r=MA.cv.getBoundingClientRect();MA.ptr=[e.clientX-r.left,e.clientY-r.top]});
+MA.cv.addEventListener('pointerleave',()=>{MA.ptr=null});
+{
+  const d0=(1580-2000)*365.25,d1=(1596.5-2000)*365.25,pts=[];
+  for(let d=d0;d<=d1;d+=3){const e=helio(P[3],d),m=helio(P[2],d);pts.push([m[0]-e[0],m[1]-e[1],-e[0],-e[1],d])}
+  const a0=Math.atan2(pts[0][1],pts[0][0]),c=Math.cos(-a0),s=Math.sin(-a0);
+  let prev=0;
+  for(const q of pts){
+    for(const j of [0,2]){const x=q[j],y=q[j+1];q[j]=x*c-y*s;q[j+1]=x*s+y*c}
+    const lon=Math.atan2(q[1],q[0]);q.push(wrap(lon-prev)<0?1:0);prev=lon;
+  }
+  MA.pts=pts;
+}
+function drawMars(dt,t){
+  const r=MA.el.getBoundingClientRect(),span=Math.max(1,r.height-innerHeight),tq=clamp(-r.top/span,0,1);
+  MA.q=reduce?tq:lerp(MA.q,tq,ease(dt,4));
+  const {ctx,w,h}=MA,mob=w<760,cx=MA.cx=w*(mob?.5:.62),cy=MA.cy=h*(mob?.63:.53),RR=Math.min(w*(mob?.44:.34),h*.4),sc=RR*.86/2.68;
+  const iw=RR/.377,is=MA.img.style,io=.62-.38*sm(.05,.7,MA.q);
+  is.opacity=io.toFixed(3);is.transform=`translate(${(cx-.49*iw).toFixed(1)}px,${(cy-.555*iw*964/1060).toFixed(1)}px) scale(${(iw/1060).toFixed(4)})`;
+  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,w,h);ctx.globalCompositeOperation='lighter';
+  const P_=MA.pts,n=Math.max(2,Math.floor(sm(0,.97,MA.q)*(P_.length-1))),sx=q=>cx+q[0]*sc,sy=q=>cy-q[1]*sc;
+  ctx.beginPath();ctx.arc(cx,cy,sc,0,TAU);ctx.strokeStyle='rgba(255,226,180,.12)';ctx.lineWidth=1;ctx.stroke();
+  const ch=8;
+  for(let a=0;a<n;a+=ch){
+    const b=Math.min(n,a+ch),age=n-b,retro=P_[a][5]+P_[b][5]>0,al=.18+.82*Math.exp(-age/520);
+    ctx.beginPath();ctx.moveTo(sx(P_[a]),sy(P_[a]));for(let i=a+1;i<=b;i++)ctx.lineTo(sx(P_[i]),sy(P_[i]));
+    ctx.strokeStyle=retro?rgba([255,226,214],al*.95):rgba([234,88,66],al*.8);ctx.lineWidth=retro?1.7:1.2;ctx.stroke();
+    if(age<240){ctx.strokeStyle=rgba([234,88,66],.08*(1-age/240));ctx.lineWidth=7;ctx.stroke()}
+  }
+  /* the pointer can take hold of any point already traced */
+  let hi=-1;if(MA.ptr){let bd=46*46;for(let i=0;i<=n;i+=2){const dx=sx(P_[i])-MA.ptr[0],dy=sy(P_[i])-MA.ptr[1],d=dx*dx+dy*dy;if(d<bd){bd=d;hi=i}}}
+  MA.hl=lerp(MA.hl,hi>=0?1:0,ease(dt,8));MA.yr.classList.toggle('live',hi>=0);
+  const q=P_[hi>=0?hi:n],tx=sx(q),ty=sy(q),sunx=cx+q[2]*sc,suny=cy-q[3]*sc;
+  /* the line of sight from Earth: where Kepler's observers saw Mars against the zodiac */
+  {const dx=tx-cx,dy=ty-cy,L=Math.hypot(dx,dy)||1,ex=cx+dx/L*RR,ey=cy+dy/L*RR,lg=ctx.createLinearGradient(cx,cy,ex,ey);
+   lg.addColorStop(0,'rgba(140,190,230,0)');lg.addColorStop(.55,rgba([255,190,170],.16+.3*MA.hl));lg.addColorStop(1,rgba([255,226,210],.55+.35*MA.hl));
+   ctx.strokeStyle=lg;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(ex,ey);ctx.stroke();
+   const zr=20+10*MA.hl,zg=ctx.createRadialGradient(ex,ey,0,ex,ey,zr);zg.addColorStop(0,'rgba(255,238,224,.95)');zg.addColorStop(.22,'rgba(234,88,66,.4)');zg.addColorStop(1,'rgba(234,88,66,0)');
+   ctx.fillStyle=zg;ctx.fillRect(ex-zr,ey-zr,zr*2,zr*2);
+   if(MA.hl>.01){ctx.beginPath();ctx.arc(tx,ty,14+4*MA.hl,0,TAU);ctx.strokeStyle=rgba([255,214,200],.6*MA.hl);ctx.stroke()}}
+  const sg=ctx.createRadialGradient(sunx,suny,0,sunx,suny,26);sg.addColorStop(0,'rgba(255,250,236,.95)');sg.addColorStop(.2,'rgba(255,226,180,.35)');sg.addColorStop(1,'rgba(255,226,180,0)');
+  ctx.fillStyle=sg;ctx.fillRect(sunx-26,suny-26,52,52);
+  sphere(ctx,MA.eh,P[3],cx,cy,Math.max(9,RR*.045),sunx-cx,suny-cy);
+  sphere(ctx,MA.mh,P[2],tx,ty,Math.max(7,RR*.03),sunx-tx,suny-ty);
+  const yr=Math.floor(2000+q[4]/365.25);if(yr!==MA.year){MA.year=yr;MA.yr.textContent=roman(yr)}
+}
+
+/* concord */
+const CH=Object.assign(surface($('#concord')),{el:$('#chord'),core:$('#core'),c:0,cc:0,on:false,px:0,py:0,tx:0,ty:0,ph:P.map((_,i)=>i*.9),rot:P.map((_,i)=>i*1.05)});
+/* the pointer conducts: the six figures lean and turn toward it until they fall into concord */
+CH.el.addEventListener('pointermove',e=>{const r=CH.el.getBoundingClientRect();CH.tx=(e.clientX-r.left)/r.width-.5;CH.ty=(e.clientY-r.top)/r.height-.46});
+CH.el.addEventListener('pointerleave',()=>{CH.tx=CH.ty=0});
+CH.core.addEventListener('click',()=>{CH.on=!CH.on;CH.core.setAttribute('aria-pressed',CH.on);if(CH.on)wake()});
+function drawChord(dt,t){
+  CH.c=clamp(CH.c+(CH.on?dt/3.4:-dt/2.4),0,1);
+  const c=CH.cc=reduce?(CH.on?1:0):sm(0,1,CH.c),{ctx,w,h}=CH,cx=w/2,cy=h*.46,base=Math.min(w*.42,h*.36);
+  CH.px=lerp(CH.px,CH.tx,ease(dt,2.2));CH.py=lerp(CH.py,CH.ty,ease(dt,2.2));
+  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,w,h);ctx.globalCompositeOperation='lighter';
+  P.forEach((p,i)=>{
+    const dir=i%2?1:-1,pull=Math.min(1,dt*3.5*c);
+    CH.ph[i]=wrap(CH.ph[i]+dt*.07*(1+i*.2)*(1-c)*(reduce?.2:1)+wrap(Math.PI/2-CH.ph[i])*pull);
+    CH.rot[i]=wrap(CH.rot[i]+dt*.045*dir*(1+i*.3)*(1-c)*(reduce?.2:1)+wrap(-CH.rot[i])*pull);
+    /* at rest the six intervals tangle; in concord every ratio slides to unison, each figure closes into a circle,
+       and the music of the spheres becomes six nested spheres of light */
+    const lean=1-c;
+    harmo(ctx,cx,cy,base*lerp(.8*(1-.07*i),1-.13*i,c),p,CH.ph[i]+CH.px*(1.4+i*.45)*lean,CH.rot[i]+CH.py*dir*(.9+i*.18)*lean,lerp(1,.22,c),.22+.53*c+.12*Math.hypot(CH.px,CH.py)*lean,2,lerp(p.rr,1,c),CH.py*(i%3)*.7*lean);
+  });
+  CH.el.style.setProperty('--c',c.toFixed(3));
+}
+
+function audioTick(W){
+  const now=A.ctx.currentTime;let lv=0;
+  P.forEach((p,i)=>{
+    const vf=1-sm(0,.6,Math.abs(i-V.p));
+    let g=W.h*(.045+.2*H.fa[i]+.06*clamp(Math.abs(H.vel)/3000,0,1))+W.v*(.012+.2*vf)+W.m*(.02+.13*MY.pf[i])+W.k*.015+W.n*(i===2?.2:i===3?.06:.012)+W.c*(.03+.12*CH.cc);
+    g*=p.f<150?1.6:p.f>600?.5:1;
+    let fq=pitch(p,W.v>.5&&vf>.02?p.sn:p.snO);
+    fq*=Math.pow(p.f/fq,CH.cc*W.c);
+    A.v[i].o.frequency.setTargetAtTime(fq,now,.05);A.v[i].o2.frequency.setTargetAtTime(fq,now,.05);A.v[i].g.gain.setTargetAtTime(g,now,.3);
+    lv+=g;
+  });
+  A.level=clamp(lv*3,0,1);
+}
+
+/* one loop drives every scene, the sky and the voices */
+const SEC=[H.el,V.el,MY.el,CL.el,MA.el,CH.el],seam=$('#seamDot');
+const tint=[176,182,222],glow=[innerWidth/2,innerHeight*.4],ptrL=[innerWidth/2,-400];let amt=.8,last=performance.now(),T0=last,frame=0,audT=0;
+function vis(el){const r=el.getBoundingClientRect();return clamp((Math.min(r.bottom,innerHeight)-Math.max(r.top,0))/innerHeight,0,1)}
+function loop(now){
+  const dt=Math.min(.05,(now-last)/1000),t=(now-T0)/1000;last=now;frame++;
+  const [wh,wv,wm,wk,wn,wc]=SEC.map(vis),sum=wh+wv+wm+wk+wn+wc||1;
+  let tg=[0,0,0],gp=[0,0],am=0;
+  const add=(c,x,y,a,wt)=>{tg=[tg[0]+c[0]*wt,tg[1]+c[1]*wt,tg[2]+c[2]*wt];gp=[gp[0]+x*wt,gp[1]+y*wt];am+=a*wt};
+  if(wh>0){drawHero(dt,t);const top=H.cv.getBoundingClientRect().top,L=H.hover>=0?H.pts[H.hover]:H.sun;add(H.hover>=0?P[H.hover].c:[176,182,222],L[0],L[1]+top,.85,wh)}
+  else{H.sim=clamp(H.sim+dt*365.25/24,D0,D1);for(const p of P){p.M=meanAnom(p,H.sim);p.snO=speed(p,pos(p,p.M)[2])}}
+  if(wv>0){updVoices(dt);drawVoices(dt,frame);const r=V.wheel.getBoundingClientRect(),vi=clamp(V.p,0,5),a=Math.floor(vi),b=Math.min(5,a+1);add(mix(P[a].c,P[b].c,sm(0,1,vi-a)),r.left+r.width/2,r.top+r.height/2,1,wv)}
+  if(wm>0){drawMyst(dt,t);const top=MY.cv.getBoundingClientRect().top;add(MY.tint,MY.cx,MY.cy+top,.8,wm)}
+  if(wk>0){drawClock(dt,t,now,wk);const r=CL.fig.getBoundingClientRect();add([214,190,140],r.left+CL.mx*r.width,r.top+CL.my*r.height,.75,wk)}
+  if(wn>0){drawMars(dt,t);const top=MA.cv.getBoundingClientRect().top;add([234,96,72],MA.cx,MA.cy+top,.8,wn)}
+  if(wc>0){drawChord(dt,t);const r=CH.core.getBoundingClientRect();add(mix([150,160,215],[255,238,210],CH.cc),r.left+r.width/2,r.top+r.height/2,.6+.9*CH.cc,wc)}
+  const k=ease(dt,3);
+  for(let i=0;i<3;i++)tint[i]=lerp(tint[i],tg[i]/sum,k);
+  glow[0]=lerp(glow[0],gp[0]/sum,ease(dt,5));glow[1]=lerp(glow[1],gp[1]/sum,ease(dt,5));amt=lerp(amt,am/sum,k);
+  ptrL[0]=lerp(ptrL[0],PTR[0],ease(dt,8));ptrL[1]=lerp(ptrL[1],PTR[1],ease(dt,8));
+  const docH=document.documentElement.scrollHeight-innerHeight,sf=docH>0?clamp(scrollY/docH,0,1):0;
+  if(sky)sky(t,tint,glow,amt,sf,ptrL);
+  seam.style.top=(sf*100).toFixed(2)+'%';seam.style.color=rgba(tint,1);
+  if(A.ctx&&A.on&&now-audT>70){audT=now;audioTick({h:wh/sum,v:wv/sum,m:wm/sum,k:wk/sum,n:wn/sum,c:wc/sum})}
+  bars.forEach((b,i)=>{const v=A.on?.2+.8*A.level*(.5+.5*Math.sin(t*(2.1+i*.53)+i*1.7)):reduce?.14:.14+.12*Math.max(0,Math.sin(t*1.6-i*.7));b.style.transform=`scaleY(${v.toFixed(3)})`});
+  requestAnimationFrame(loop);
+}
+measure();const mro=new ResizeObserver(measure);mro.observe(H.el);
+if(document.fonts)document.fonts.ready.then(()=>{measure();if(H.hover>=0)H.tw=H.tag.offsetWidth});
+updVoices(0);
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nocturne</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400..600&family=Inter+Tight:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE    occasion, hushed: a night gallery where light is the only exhibit
+   IDEA     a darkroom light table: one plate lit under the lamp, the rest left in shadow
+   PICTURE  the focal photograph, re-lit by a moving lamp, over a live light field and motes that answer the pointer
+   COLOUR   ground #04060a; ink #f3f0e8; each place lends its own light as --a and --b
+   TYPE     Bodoni Moda display, tight and high-contrast + Inter Tight text
+   LAYOUT   laptop: plate centred right, name overlapping its lower-left edge, plates receding down the right edge; phone: plate, name, row of plates */
+@property --a{syntax:'<color>';inherits:true;initial-value:#2ec5ff}
+@property --b{syntax:'<color>';inherits:true;initial-value:#0a3d6b}
+:root{color-scheme:dark;--bg:#04060a;--ink:#f3f0e8;--dim:rgba(232,236,240,.66);--ease:cubic-bezier(.16,.84,.24,1);transition:--a 2.4s var(--ease),--b 2.4s var(--ease)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(120% 90% at 60% 40%,color-mix(in oklab,var(--b) 30%,var(--bg)),var(--bg) 70%);color:var(--ink);font:400 17px/1.5 "Inter Tight",system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+#field{opacity:0;transition:opacity 3s ease}
+.gl #field{opacity:1}
+#motes{z-index:2;mix-blend-mode:screen}
+.top{position:fixed;z-index:5;top:max(3vh,18px);left:max(5vw,18px);right:max(3vw,18px);display:flex;justify-content:space-between;align-items:center}
+h1{margin:0;font:500 26px/1 "Bodoni Moda",serif;letter-spacing:-.02em}
+#snd{width:48px;height:48px;border:0;border-radius:50%;background:transparent;display:flex;align-items:center;justify-content:center;gap:3px;cursor:pointer;color:var(--ink)}
+#snd i{width:2px;height:4px;border-radius:2px;background:currentColor;opacity:.45;transition:height .8s var(--ease),opacity .8s,background 2s}
+#snd[aria-pressed=true] i{background:var(--a);opacity:1;animation:eq 1.6s ease-in-out infinite alternate}
+#snd i:nth-child(2){animation-delay:-.4s}#snd i:nth-child(3){animation-delay:-.9s}#snd i:nth-child(4){animation-delay:-1.3s}
+@keyframes eq{0%{height:4px}100%{height:18px}}
+#snd:focus-visible,.rail button:focus-visible{outline:1px solid var(--a);outline-offset:4px}
+.stage{position:fixed;inset:0;z-index:3}
+.frame{position:absolute;top:50%;left:50%;width:min(62vw,96vh,1120px);aspect-ratio:3/2;transform:translate(-40%,-53%);cursor:pointer;opacity:0;transition:opacity 2.2s ease}
+.ready .frame{opacity:1}
+.tilt{position:absolute;inset:0;transform:perspective(1600px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));box-shadow:0 50px 140px -40px color-mix(in oklab,var(--a) 55%,transparent),0 0 0 1px rgba(255,255,255,.04)}
+.shot{position:absolute;inset:0;margin:0;overflow:hidden;opacity:0;transform:scale(1.05);transition:opacity 1.8s ease,transform 2.6s var(--ease)}
+.shot.on{opacity:1;transform:none}
+.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.08) translate(var(--px,0),var(--py,0))}
+.base{filter:brightness(.38) saturate(.65)}
+.lit{-webkit-mask-image:radial-gradient(circle at var(--mx,50%) var(--my,50%),#000 0,rgba(0,0,0,.55) calc(var(--r,30%)*.45),transparent var(--r,30%));mask-image:radial-gradient(circle at var(--mx,50%) var(--my,50%),#000 0,rgba(0,0,0,.55) calc(var(--r,30%)*.45),transparent var(--r,30%));filter:brightness(1.18) saturate(1.12)}
+.seam{position:absolute;left:8%;right:8%;bottom:-28px;height:1px;background:linear-gradient(90deg,transparent,var(--a),transparent);opacity:.7;box-shadow:0 0 24px 2px color-mix(in oklab,var(--a) 60%,transparent)}
+.copies{position:absolute;left:max(5vw,18px);bottom:12vh;width:min(50vw,760px);display:grid;pointer-events:none}
+.copy{grid-area:1/1;align-self:end}
+h2{margin:0 0 .28em;font:500 clamp(54px,7.4vw,148px)/.86 "Bodoni Moda",serif;font-optical-sizing:auto;letter-spacing:-.04em;text-wrap:balance;text-shadow:0 0 70px color-mix(in oklab,var(--a) 45%,transparent),0 2px 30px rgba(0,0,0,.55)}
+h2 .w{display:inline-block;white-space:nowrap}
+h2 span span{display:inline-block;opacity:0;transform:translateY(.32em);transition:opacity 1s ease calc(var(--d)*34ms),transform 1.4s var(--ease) calc(var(--d)*34ms)}
+.copy p{margin:0;max-width:32ch;color:var(--dim);text-shadow:0 1px 18px rgba(0,0,0,.8);opacity:0;transform:translateY(10px);transition:opacity 1.2s ease .1s,transform 1.6s var(--ease) .1s}
+.copy.on h2 span span,.copy.on p{opacity:1;transform:none}
+.copy.on p{transition-delay:.55s}
+.rail{position:absolute;right:max(3vw,18px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:14px;align-items:flex-end}
+.rail button{position:relative;padding:0;border:0;background:#000;width:84px;aspect-ratio:3/2;cursor:pointer;overflow:hidden;opacity:calc(.74 - var(--far,1)*.15);transform:scale(calc(1 - var(--far,1)*.1));transform-origin:right center;transition:opacity 1.2s ease,transform 1.4s var(--ease),width 1.4s var(--ease),box-shadow 1.6s}
+.rail img{width:100%;height:100%;object-fit:cover;display:block;filter:grayscale(.7) brightness(.62);transition:filter 1.4s ease}
+.rail button:hover{opacity:.9}
+.rail button:hover img{filter:grayscale(.2) brightness(.8)}
+.rail button.on{width:112px;opacity:1;transform:none;box-shadow:0 0 34px -6px var(--a)}
+.rail button.on img{filter:none}
+.rail button::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--a);transform-origin:left;transform:scaleX(0);box-shadow:0 0 10px var(--a)}
+.rail button.on::after{transform:scaleX(var(--k,0))}
+.credit{position:absolute;right:max(3vw,18px);bottom:max(3vh,14px);font-size:13px;color:rgba(232,236,240,.42);text-decoration:none;transition:color .6s}
+.credit:hover{color:var(--ink)}
+@media (max-width:700px){
+  body{overflow:hidden}
+  .stage{display:flex;flex-direction:column;align-items:center;padding:76px 16px max(14px,env(safe-area-inset-bottom))}
+  .frame{position:relative;top:auto;left:auto;transform:none;flex:none;width:min(100%,calc((100svh - 330px)*.8));aspect-ratio:4/5}
+  .seam{display:none}
+  .copies{position:relative;left:auto;bottom:auto;width:100%;margin-top:-.42em;margin-top:calc(clamp(54px,15vw,80px)*-.42)}
+  h2{font-size:clamp(46px,15vw,80px)}
+  .copy p{font-size:16px}
+  .rail{position:relative;right:auto;top:auto;transform:none;flex-direction:row;margin-top:auto;padding-top:18px;gap:10px;align-items:flex-end}
+  .rail button{width:52px;transform-origin:center bottom}
+  .rail button.on{width:68px}
+  .credit{position:relative;right:auto;bottom:auto;margin-top:10px}
+}
+@media (prefers-reduced-motion:reduce){*,*::after{transition-duration:.01s!important;animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="field" aria-hidden="true"></canvas>
+<canvas id="motes" aria-hidden="true"></canvas>
+<header class="top">
+  <h1>Nocturne</h1>
+  <button id="snd" aria-label="Ambient sound" aria-pressed="false"><i></i><i></i><i></i><i></i></button>
+</header>
+<main class="stage" id="stage">
+  <div class="frame" id="frame"><div class="tilt" id="tilt"></div><div class="seam"></div></div>
+  <div class="copies" id="copies"></div>
+  <nav class="rail" id="rail" aria-label="Places"></nav>
+  <a class="credit" id="cred" target="_blank" rel="noopener"></a>
+</main>
+<script>
+{
+const S=[
+ {k:'ice',name:'Glacier blue',line:'Deep inside an Icelandic glacier, ice pressed for centuries absorbs every colour but blue.',a:'#2ec5ff',b:'#0b3a66',by:'Davide Cantelli',lic:'CC0',url:'https://commons.wikimedia.org/wiki/File:Glacier-cave-man-iceland_(Unsplash).jpg',
+  m:{c:[205,240,255],vx:.05,vy:.22,s:[.5,1.6],fl:.25,z:[0,1],wob:.4},chord:[220,329.63,493.88,659.25],nz:{f:900,q:.7,g:.05,sw:.04,r:.07}},
+ {k:'aurora',name:'Aurora',line:'Above Tromsø, the solar wind strikes the upper air and the whole sky begins to move.',a:'#45f5a1',b:'#14306e',by:'Andi Gentsch',lic:'CC BY-SA 2.0',url:'https://commons.wikimedia.org/wiki/File:Andi_Gentsch_-_Northern_lights_in_Troms%C3%B8_Norway.jpg',
+  m:{c:[170,255,215],vx:.03,vy:-.06,s:[.4,1.4],fl:.9,z:[0,.75],wob:.2},chord:[146.83,220,277.18,369.99],nz:{f:520,q:.6,g:.03,sw:.025,r:.05}},
+ {k:'sea',name:'Sea sparkle',line:'On the beach at Kamakura, every breaking wave wakes the plankton into cold blue sparks.',a:'#3b8bff',b:'#0a1f4f',by:'Doricono',lic:'CC BY-SA 4.0',url:'https://commons.wikimedia.org/wiki/File:Sea_sparkle_at_Kamakura_Yuigahama_Beach,_Japan_on_March_2017.jpg',
+  m:{c:[90,175,255],vx:.12,vy:0,s:[.6,2.1],fl:.6,z:[.55,1],wob:.1,wake:1},chord:[185,277.18,329.63,415.3],nz:{f:650,q:.45,g:.09,sw:.08,r:.11}},
+ {k:'sky',name:'Milky Way',line:'Over the dry dark of Joshua Tree, our own galaxy rises edge-on above the yuccas.',a:'#a995ff',b:'#3a1d4f',by:'Benjamin Inouye',lic:'CC BY 4.0',url:'https://commons.wikimedia.org/wiki/File:Joshua_Tree_Milky_Way.jpg',
+  m:{c:[225,215,255],vx:.008,vy:0,s:[.3,1.4],fl:1.1,z:[0,1],wob:0,met:1},chord:[130.81,196,293.66,369.99],nz:{f:2400,q:.5,g:.012,sw:.01,r:.03}},
+ {k:'lava',name:'Molten coast',line:'On the Big Island of Hawaiʻi the shoreline is still being made, and it arrives glowing.',a:'#ff5a1f',b:'#4a0f05',by:'Rennett Stowe',lic:'CC BY 2.0',url:'https://commons.wikimedia.org/wiki/File:Lava_Into_the_Sea_at_Night,_Big_Island_of_Hawaii.jpg',
+  m:{c:[255,135,55],vx:0,vy:-.7,s:[.6,2.3],fl:.8,z:[.3,1],wob:1},chord:[82.41,123.47,164.81,246.94],nz:{f:150,q:.9,g:.15,sw:.05,r:.06}}
+];
+const $=s=>document.querySelector(s),root=document.documentElement,body=document.body;
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const tilt=$('#tilt'),frame=$('#frame'),rail=$('#rail'),copies=$('#copies'),cred=$('#cred'),snd=$('#snd');
+const esc=t=>t.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let d=0;
+tilt.innerHTML=S.map((s,i)=>`<figure class="shot" data-i="${i}"><img class="base" src="img/${s.k}.jpg" alt="${esc(s.name)}" ${i?'loading="lazy"':''}><img class="lit" src="img/${s.k}.jpg" alt="" aria-hidden="true"></figure>`).join('');
+copies.innerHTML=S.map((s,i)=>{d=0;return `<div class="copy" data-i="${i}"><h2 aria-label="${esc(s.name)}">${s.name.split(' ').map(w=>`<span class="w" aria-hidden="true">${[...w].map(c=>`<span style="--d:${d++}">${esc(c)}</span>`).join('')}</span>`).join(' ')}</h2><p>${esc(s.line)}</p></div>`}).join('');
+rail.innerHTML=S.map((s,i)=>`<button data-i="${i}" aria-label="${esc(s.name)}"><img src="img/${s.k}-s.jpg" alt=""></button>`).join('');
+const shots=[...tilt.children],cps=[...copies.children],btns=[...rail.children];
+const first=shots[0].querySelector('img');
+const ready=()=>body.classList.add('ready');
+first.complete?ready():first.addEventListener('load',ready);setTimeout(ready,2500);
+
+/* ---------- scene state ---------- */
+let cur=-1,lock=0,lastIn=performance.now(),dip=0;
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
+const col={a:hex(S[0].a),b:hex(S[0].b),ta:hex(S[0].a),tb:hex(S[0].b)};
+function go(i,user){
+  i=(i+S.length)%S.length;if(i===cur)return;
+  const now=performance.now();if(user&&now<lock)return;
+  lock=now+1200;cur=i;dip=1;lastIn=now;
+  const s=S[i];
+  shots.forEach((e,j)=>e.classList.toggle('on',j===i));
+  cps.forEach((e,j)=>{e.classList.toggle('on',j===i);e.setAttribute('aria-hidden',j!==i)});
+  btns.forEach((e,j)=>{const f=Math.min(Math.abs(j-i),S.length-Math.abs(j-i));e.style.setProperty('--far',f);e.classList.toggle('on',j===i);e.setAttribute('aria-current',j===i)});
+  root.style.setProperty('--a',s.a);root.style.setProperty('--b',s.b);
+  col.ta=hex(s.a);col.tb=hex(s.b);
+  cred.style.opacity=0;setTimeout(()=>{cred.textContent=`Photo · ${s.by} · ${s.lic}`;cred.href=s.url;cred.style.opacity=''},500);
+  turnover();audioScene();
+}
+
+/* ---------- input ---------- */
+const P={x:innerWidth*.6,y:innerHeight*.45,sx:innerWidth*.6,sy:innerHeight*.45,v:0,in:0,lx:50,ly:50};
+addEventListener('pointermove',e=>{const dx=e.clientX-P.x,dy=e.clientY-P.y;P.v=Math.min(80,P.v+Math.hypot(dx,dy)*.25);P.x=e.clientX;P.y=e.clientY;const r=frame.getBoundingClientRect();P.over=e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom;if(P.over){P.lx=(e.clientX-r.left)/r.width*100;P.ly=(e.clientY-r.top)/r.height*100}lastIn=performance.now()},{passive:true});
+document.addEventListener('pointerleave',()=>P.over=false);
+let acc=0;
+addEventListener('wheel',e=>{acc+=Math.abs(e.deltaY)>Math.abs(e.deltaX)?e.deltaY:e.deltaX;if(Math.abs(acc)>70){go(cur+Math.sign(acc),1);acc=0}},{passive:true});
+addEventListener('keydown',e=>{const k=e.key;if(['ArrowRight','ArrowDown','PageDown'].includes(k)){go(cur+1,1);e.preventDefault()}else if(['ArrowLeft','ArrowUp','PageUp'].includes(k)){go(cur-1,1);e.preventDefault()}});
+let t0=null;
+addEventListener('touchstart',e=>{t0=e.touches[0]},{passive:true});
+addEventListener('touchend',e=>{if(!t0)return;const t=e.changedTouches[0],dx=t.clientX-t0.clientX,dy=t.clientY-t0.clientY;if(Math.max(Math.abs(dx),Math.abs(dy))>45)go(cur+((Math.abs(dx)>Math.abs(dy)?-dx:-dy)>0?1:-1),1);t0=null},{passive:true});
+frame.addEventListener('click',()=>go(cur+1,1));
+rail.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i,0)});
+
+/* ---------- light field (WebGL) ---------- */
+const fc=$('#field');let gl=null,U={};
+try{
+  gl=fc.getContext('webgl',{antialias:false,alpha:false,powerPreference:'low-power'});
+  const vs='attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+  const fs=`precision mediump float;uniform vec2 r,m;uniform float t,e;uniform vec3 a,b;
+  float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+  float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+  float fb(vec2 p){float v=0.,w=.5;for(int i=0;i<5;i++){v+=w*n(p);p=p*2.03+vec2(1.7,9.2);w*=.5;}return v;}
+  void main(){vec2 p=(gl_FragCoord.xy-.5*r)/r.y;
+   float n1=fb(p*1.3+vec2(t*.025,-t*.018));
+   vec2 q=vec2(fb(p*1.9+n1+t*.04),fb(p*1.9+vec2(5.2,1.3)-t*.035));
+   float f=fb(vec2(p.x*1.1,p.y*.55)+1.7*q);
+   float rib=pow(smoothstep(.42,.92,f),1.8);
+   float veil=smoothstep(.2,.8,fb(p*3.+q*2.-t*.05));
+   vec3 c=mix(b*.35,a,rib)*(.25+.75*f)+b*.18*veil;
+   float d=length(p-m);c+=a*.3*exp(-d*d*5.)+vec3(1.)*.04*exp(-d*d*40.);
+   c*=smoothstep(1.35,.15,length(p*vec2(.75,1.)));
+   c=c*e;c=c/(1.+c*.6);
+   c+=(h(gl_FragCoord.xy+t)-.5)*.018;
+   gl_FragColor=vec4(c,1.);}`;
+  const sh=(t,src)=>{const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(s);return s};
+  const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);gl.useProgram(pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  const loc=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+  'r m t e a b'.split(' ').forEach(k=>U[k]=gl.getUniformLocation(pr,k));
+  root.classList.add('gl');
+}catch(err){gl=null}
+
+/* ---------- motes (2D) ---------- */
+const mc=$('#motes'),cx=mc.getContext('2d');
+let W=0,H=0,DPR=1;
+const spr=S.map(s=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32),[R,G,B]=s.m.c;r.addColorStop(0,`rgba(255,255,255,1)`);r.addColorStop(.12,`rgba(${R},${G},${B},.9)`);r.addColorStop(.4,`rgba(${R},${G},${B},.22)`);r.addColorStop(1,`rgba(${R},${G},${B},0)`);g.fillStyle=r;g.fillRect(0,0,64,64);return c});
+const M=[];
+function spawn(p,k,fresh){const m=S[k].m;p.k=k;p.x=Math.random()*W;p.y=(m.z[0]+Math.random()*(m.z[1]-m.z[0]))*H;p.s=m.s[0]+Math.random()*(m.s[1]-m.s[0]);p.life=4+Math.random()*7;p.age=fresh?Math.random()*p.life:0;p.ph=Math.random()*6.28;p.f=.6+Math.random()*2.2;p.v=.6+Math.random()*.8}
+function turnover(){M.forEach(p=>{if(p.k!==cur)p.life=Math.min(p.life,p.age+.6+Math.random()*2.2)})}
+function size(){DPR=Math.min(devicePixelRatio||1,1.6);W=innerWidth*DPR;H=innerHeight*DPR;mc.width=W;mc.height=H;if(gl){fc.width=Math.round(innerWidth*.5);fc.height=Math.round(innerHeight*.5);gl.viewport(0,0,fc.width,fc.height)}
+  const n=Math.round(Math.min(170,innerWidth*innerHeight/9000));while(M.length<n){const p={};spawn(p,Math.max(cur,0),1);M.push(p)}M.length=n}
+addEventListener('resize',size);size();
+let met=null;
+
+/* ---------- sound ---------- */
+let ac=null,master,bus,pads=[],nf,ng,lfo,lfoG,on=false,nextBell=0,lastBell=0;
+function initAudio(){
+  ac=new (window.AudioContext||window.webkitAudioContext)();
+  master=ac.createGain();master.gain.value=0;
+  const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2200;
+  const comp=ac.createDynamicsCompressor();lp.connect(master);master.connect(comp);comp.connect(ac.destination);
+  bus=ac.createGain();const dl=ac.createDelay(1),fb=ac.createGain(),wet=ac.createGain();dl.delayTime.value=.41;fb.gain.value=.5;wet.gain.value=.4;
+  bus.connect(lp);bus.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(wet);wet.connect(lp);
+  S.forEach(s=>{const g=ac.createGain();g.gain.value=0;g.connect(bus);
+    s.chord.forEach((f,j)=>['sine','triangle'].forEach((ty,z)=>{const o=ac.createOscillator(),og=ac.createGain(),l=ac.createOscillator(),lg=ac.createGain();o.type=ty;o.frequency.value=f*(z?1.004:1);og.gain.value=(z?.012:.026)/(1+j*.35);l.frequency.value=.04+Math.random()*.09;lg.gain.value=og.gain.value*.7;l.connect(lg);lg.connect(og.gain);o.connect(og);og.connect(g);o.start();l.start()}));
+    pads.push(g)});
+  const buf=ac.createBuffer(1,ac.sampleRate*3,ac.sampleRate),ch=buf.getChannelData(0);for(let i=0;i<ch.length;i++)ch[i]=Math.random()*2-1;
+  const src=ac.createBufferSource();src.buffer=buf;src.loop=true;nf=ac.createBiquadFilter();nf.type='bandpass';ng=ac.createGain();ng.gain.value=0;
+  lfo=ac.createOscillator();lfoG=ac.createGain();lfo.connect(lfoG);lfoG.connect(ng.gain);src.connect(nf);nf.connect(ng);ng.connect(lp);src.start();lfo.start();
+}
+function audioScene(){if(!ac||cur<0)return;const t=ac.currentTime,z=S[cur].nz;pads.forEach((g,j)=>g.gain.setTargetAtTime(j===cur?1:0,t,1.3));nf.frequency.setTargetAtTime(z.f,t,1);nf.Q.setTargetAtTime(z.q,t,1);ng.gain.setTargetAtTime(z.g,t,1.2);lfoG.gain.setTargetAtTime(z.sw,t,1.2);lfo.frequency.setTargetAtTime(z.r,t,1)}
+function bell(gain){if(!on)return;const t=ac.currentTime,c=S[cur].chord,o=ac.createOscillator(),g=ac.createGain(),pn=ac.createStereoPanner?ac.createStereoPanner():null;o.type='sine';o.frequency.value=c[Math.floor(Math.random()*c.length)]*(Math.random()<.5?2:4);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(gain,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+3.5);o.connect(g);if(pn){pn.pan.value=(P.x/innerWidth)*1.6-.8;g.connect(pn);pn.connect(bus)}else g.connect(bus);o.start(t);o.stop(t+3.6)}
+snd.addEventListener('click',()=>{try{if(!ac){initAudio();audioScene()}ac.resume();on=!on;master.gain.setTargetAtTime(on?.85:0,ac.currentTime,on?1.2:.4);snd.setAttribute('aria-pressed',on)}catch(err){snd.disabled=true}});
+
+/* ---------- loop ---------- */
+let prev=performance.now(),T=0,hov=0,ex=.6;
+const L=(a,b,k)=>a+(b-a)*k;
+function frameLoop(now){
+  const dt=Math.min(.05,(now-prev)/1000);prev=now;T+=dt*(RM?.15:1);
+  P.sx=L(P.sx,P.x,.06);P.sy=L(P.sy,P.y,.06);P.v*=.92;hov=L(hov,P.over?1:0,.05);dip=Math.max(0,dip-dt*.7);
+  for(const k of['a','b'])for(let i=0;i<3;i++)col[k][i]=L(col[k][i],col['t'+k][i],.025);
+  /* plate: lamp, parallax, tilt */
+  const ax=50+32*Math.sin(T*.13),ay=46+24*Math.sin(T*.091+1.2);
+  const lx=L(ax,P.lx,hov),ly=L(ay,P.ly,hov),nx=P.sx/innerWidth-.5,ny=P.sy/innerHeight-.5,fs=frame.style;
+  fs.setProperty('--mx',lx.toFixed(2)+'%');fs.setProperty('--my',ly.toFixed(2)+'%');fs.setProperty('--r',(30+hov*8+P.v*.08).toFixed(2)+'%');
+  fs.setProperty('--px',(-nx*16).toFixed(2)+'px');fs.setProperty('--py',(-ny*12).toFixed(2)+'px');
+  if(!RM){fs.setProperty('--rx',(-ny*4).toFixed(2)+'deg');fs.setProperty('--ry',(nx*5).toFixed(2)+'deg')}
+  /* field */
+  ex=L(ex,.62-.2*hov,.04);
+  if(gl){gl.uniform2f(U.r,fc.width,fc.height);gl.uniform2f(U.m,(P.sx-innerWidth/2)/innerHeight,(innerHeight/2-P.sy)/innerHeight);gl.uniform1f(U.t,T);gl.uniform1f(U.e,ex*(1-.45*Math.sin(dip*Math.PI)));gl.uniform3fv(U.a,col.a);gl.uniform3fv(U.b,col.b);gl.drawArrays(gl.TRIANGLES,0,3)}
+  /* motes */
+  cx.clearRect(0,0,W,H);const px=P.sx*DPR,py=P.sy*DPR,R2=2*(150*DPR)**2,f=dt*60*DPR*(RM?.2:1);
+  for(const p of M){p.age+=dt;if(p.age>p.life)spawn(p,Math.max(cur,0));const m=S[p.k].m;
+    p.x+=(m.vx*p.v+m.wob*Math.sin(T*1.3+p.ph)*.25)*f;p.y+=m.vy*p.v*f;
+    if(p.x<-20)p.x=W+10;if(p.x>W+20)p.x=-10;if(p.y>H+20)p.y=-10;if(p.y<-20)p.y=H+10;
+    const env=Math.sin(Math.PI*p.age/p.life),tw=1-m.fl*.5*(1+Math.sin(T*p.f+p.ph)),dx=p.x-px,dy=p.y-py,near=Math.exp(-(dx*dx+dy*dy)/R2);
+    const a=env*Math.max(.08,tw)*(.5+near*(1.6+(m.wake?P.v*.06:0)));if(a<.01)continue;
+    const z=p.s*7*DPR*(1+near*.9);cx.globalAlpha=Math.min(1,a);cx.drawImage(spr[p.k],p.x-z,p.y-z,z*2,z*2)}
+  if(cur===3&&!RM){if(!met&&Math.random()<dt*.12)met={x:Math.random()*W*.8+W*.2,y:Math.random()*H*.35,t:0};
+    if(met){met.t+=dt;const k=met.t/1.1,x=met.x-k*W*.25,y=met.y+k*H*.12,g=cx.createLinearGradient(x,y,x+90*DPR,y-43*DPR);g.addColorStop(0,'rgba(255,255,255,.8)');g.addColorStop(1,'rgba(200,190,255,0)');cx.globalAlpha=Math.sin(Math.PI*Math.min(1,k));cx.strokeStyle=g;cx.lineWidth=1.2*DPR;cx.beginPath();cx.moveTo(x,y);cx.lineTo(x+90*DPR,y-43*DPR);cx.stroke();if(k>=1)met=null}}
+  cx.globalAlpha=1;
+  /* sound answers the light */
+  if(on&&ac){const t=ac.currentTime;if(t>nextBell){bell(.05);nextBell=t+4+Math.random()*6}if(P.v>38&&t-lastBell>.7){bell(.035);lastBell=t}}
+  /* idle tour */
+  const k=Math.min(1,(now-lastIn)/16000);rail.style.setProperty('--k',k.toFixed(4));if(k>=1&&!RM)go(cur+1,0);
+  requestAnimationFrame(frameLoop);
+}
+go(0,0);requestAnimationFrame(frameLoop);
+}
+</script>
+</body>
+</html>
