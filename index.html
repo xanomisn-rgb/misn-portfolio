@@ -1392,14 +1392,33 @@ html[lang="zh-Hant"] .langsw [data-l="zh"],html[lang="en"] .langsw [data-l="en"]
 .gitem .gt img{object-fit:contain}
 .strip figure{aspect-ratio:16/10;background:#0B0E14}
 .strip figure img{object-fit:contain}
-.cs-cover img{object-fit:cover;object-position:center 35%}
-.cs-head h1{font-size:clamp(34px,6.2vw,96px);line-height:1.02}
-.cs-hero-acts{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
+/* 案例詳情頁：左右分離策展排版，作品畫面與標題完全分離零重合 */
+.cs-hero{height:auto!important;min-height:0!important;padding:clamp(28px,5vh,56px) var(--page-pad);background:#0B0E14;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.18fr);gap:clamp(24px,4vw,56px);align-items:center}
+.cs-hero::after{display:none!important}
+.cs-head{position:static!important;left:auto!important;right:auto!important;bottom:auto!important;max-width:none;padding:0;order:1}
+.cs-head h1{font-size:clamp(28px,3.8vw,56px);line-height:1.08;margin:14px 0 14px;letter-spacing:-.02em}
+.cs-head p{max-width:38em;font-size:clamp(14.5px,1.15vw,17px);line-height:1.75;opacity:.86}
+.cs-cover{position:static!important;inset:auto!important;transform:none!important;order:2;border:1px solid rgba(255,255,255,.14);background:#07090D;box-shadow:0 26px 64px -22px rgba(0,0,0,.8);overflow:hidden;cursor:zoom-in}
+.cs-cover img,.cs-cover svg{width:100%;height:auto;max-height:62vh;object-fit:contain;display:block}
+.cs-hero-acts{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
 .cs-hero-acts .btn{padding:11px 20px;font-size:13px}
 .cs-hero-acts .btn.primary{background:#9BFF3C;color:#0E1116;--pc:#9BFF3C}
 .cs-hero-acts .btn.primary:hover{background:#fff;color:#0E1116;--pc:#fff}
-.cs-hero-acts .btn.ghost{background:rgba(14,17,22,.68);color:#fff;--pc:rgba(255,255,255,.75)}
+.cs-hero-acts .btn.ghost{background:rgba(255,255,255,.06);color:#fff;--pc:rgba(255,255,255,.75)}
 .cs-hero-acts .btn.ghost:hover{background:#fff;color:#0E1116;--pc:#fff}
+.cs-next{display:grid!important;grid-template-columns:minmax(0,1fr) min(38%,420px);align-items:center;gap:clamp(20px,4vw,48px);height:auto!important;min-height:220px;padding:clamp(28px,5vh,52px) var(--page-pad);border-top:1px solid rgba(255,255,255,.12)}
+.cs-next span,.cs-next b{padding:0!important}
+.cs-next span{grid-column:1;align-self:end}
+.cs-next b{grid-column:1;align-self:start;margin-top:10px;font-size:clamp(28px,4vw,58px);line-height:1.05}
+.cs-next-cv{position:static!important;inset:auto!important;grid-column:2;grid-row:1/3;opacity:1!important;border:1px solid rgba(255,255,255,.16);background:#07090D;overflow:hidden}
+.cs-next-cv img,.cs-next-cv svg{width:100%;height:auto;max-height:220px;object-fit:contain;display:block}
+@media (max-width:960px){
+  .cs-hero{grid-template-columns:1fr;gap:22px}
+  .cs-cover{order:1}
+  .cs-head{order:2}
+  .cs-next{grid-template-columns:1fr;gap:16px}
+  .cs-next-cv{grid-column:1;grid-row:auto}
+}
 .cs-metrics b{font-size:clamp(30px,4.2vw,64px);line-height:1.05}
 .cs-gal{align-items:flex-start;gap:16px;padding-bottom:14px}
 .cs-gal figure{display:flex;flex-direction:column;flex:0 0 auto;height:auto;max-width:88%;aspect-ratio:auto;background:#0E1116;border:1px solid rgba(14,17,22,.16)}
@@ -1558,10 +1577,9 @@ html[lang="zh-Hant"] .langsw [data-l="zh"],html[lang="en"] .langsw [data-l="en"]
   .cs-top{padding:10px 12px;font-size:10px}
   #csCrumb{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
   .cs-top button{padding:6px 10px;font-size:10px;white-space:nowrap}
-  .cs-hero{height:auto;min-height:58svh;display:flex;align-items:flex-end}
-  .cs-head{position:relative;left:auto;right:auto;bottom:auto;width:100%;padding:72px var(--page-pad) 24px}
-  .cs-head h1{font-size:clamp(26px,8vw,42px);line-height:1.08;margin:12px 0 10px}
-  .cs-head p{font-size:14px;line-height:1.65}
+  .cs-hero{padding:20px var(--page-pad) 26px;gap:18px}
+  .cs-head h1{font-size:clamp(24px,7.2vw,36px);line-height:1.12;margin:10px 0 10px}
+  .cs-head p{font-size:14px;line-height:1.68}
   .cs-hero-acts{margin-top:16px;gap:8px}
   .cs-hero-acts .btn{flex:1 1 auto;justify-content:center;font-size:12px;padding:10px 12px}
   .cs-spec{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -1580,9 +1598,8 @@ html[lang="zh-Hant"] .langsw [data-l="zh"],html[lang="en"] .langsw [data-l="en"]
   .cs-gal img{height:clamp(190px,32vh,260px)}
   .cs-links a{padding:14px 10px}
   .cs-links a b{font-size:16px}
-  .cs-next{height:auto;min-height:180px;padding-bottom:32px}
-  .cs-next span{padding-top:32px}
-  .cs-next b{font-size:clamp(26px,8vw,44px)}
+  .cs-next{min-height:0;padding:24px var(--page-pad) 32px}
+  .cs-next b{font-size:clamp(22px,6.8vw,34px)}
   .app-bar{padding:8px 12px;gap:8px}
   .app-bar b{font-size:12px}
   .app-bar button,.app-bar a{padding:6px 8px;font-size:10px}
@@ -3003,6 +3020,7 @@ function wire(){
   const cmp = cs.querySelector('.cs-cmp');
   if (cmp){ const r = cmp.querySelector('input'); r.addEventListener('input', () => cmp.style.setProperty('--p', r.value + '%')); }
   $$('.cs-gal figure').forEach(f => f.addEventListener('click', () => { $('#csLbImg').src = f.querySelector('img').src; $('#csLb').classList.add('open'); }));
+  const cimg = $('#csCover img'); if (cimg) cimg.addEventListener('click', () => { $('#csLbImg').src = cimg.src; $('#csLb').classList.add('open'); });
   const gal = cs.querySelector('.cs-gal');
   if (gal){ let d = null; gal.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; d = { x:e.clientX, s:gal.scrollLeft, m:0 }; });
     addEventListener('pointermove', e => { if (!d) return; d.m = Math.abs(e.clientX - d.x); gal.scrollLeft = d.s - (e.clientX - d.x); });
@@ -3013,7 +3031,7 @@ function wire(){
 }
 cs.addEventListener('scroll', () => {
   const H = cs.scrollHeight - cs.clientHeight; $('#csProg').style.transform = `scaleX(${H > 0 ? cs.scrollTop / H : 0})`;
-  if (!reduce) $('#csCover').style.transform = `translateY(${cs.scrollTop * .3}px) scale(${1 + cs.scrollTop * .0002})`;
+  /* editorial split hero: keep #csCover cleanly framed without scroll shift */
   let on = null; $$('.cs-sec').forEach(s => { if (s.getBoundingClientRect().top < innerHeight * .4) on = s.id.slice(3); });
   $$('.cs-toc a').forEach(a => a.classList.toggle('on', a.dataset.id === on));
 }, { passive:true });
