@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Take it from me</title>
+<meta name="claude:search" content="An interactive art page about people looking after each other, played as a game of cat's cradle. Museum hands from many countries hold one loop of string on dyed cloth. Pull the string and the next pair of hands takes it, the cloth changes colour, and a true story of ancient kindness pours into the gaps. String figures, hand sculpture, human history.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preload" href="fonts/alegreya-sans-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<h1>Take it from me</h1>
+<canvas id="stage" aria-label="A loop of string held between hands from museum collections. Pull it, or use the Take it button, to pass it on."></canvas>
+<p id="story" aria-live="polite"></p>
+<div id="hint" hidden><span>Pull here</span></div>
+<div id="tag" hidden></div>
+</main>
+<footer id="hem">
+<p id="label"><span id="name">Take it from me</span><span id="also"></span></p>
+<nav id="dyes" aria-label="String figures"></nav>
+<div id="acts">
+<button type="button" id="hands">Whose hands?</button>
+<button type="button" id="sound" aria-pressed="true">Sound on</button>
+<button type="button" id="back">Give it back</button>
+<button type="button" id="take">Take it</button>
+</div>
+</footer>
+<dialog id="who" aria-label="Whose hands these are, and where the stories come from"><div id="in">
+<button type="button" id="shut">Back to the string</button>
+<h2>Whose hands these are</h2>
+<p>Seventeen objects made by people who are gone, photographed by the museums that look after them and released for anyone to use.</p>
+<ul id="held"></ul>
+<h2 class="b">Where the stories come from</h2>
+<ul id="told"></ul>
+</div></dialog>
+<script src="data.js"></script>
+<script src="shaders.js"></script>
+<script src="sound.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

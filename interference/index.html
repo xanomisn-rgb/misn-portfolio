@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interference</title>
+<meta name="claude:search" content="An interactive artwork with no pages: one endless fall. Every iridescent wasp and bee is made of thousands of smaller ones. The pointer is a light that opens the surface; pressing falls into that point, the crowd parts, and one insect becomes the next world, for ever, inwards or outwards. Giant letters and lines of a poem hang at different depths. WebGL infinite zoom, photomosaic, optional sound.">
+<link rel="stylesheet" href="type.css">
+<style>
+:root{color-scheme:dark;--ink:#fff4e6}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#05302a;color:var(--ink)}
+body{font:400 17px/1.2 "Playfair Text Cut",Georgia,serif;letter-spacing:-.012em;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+#world{position:fixed;inset:0;cursor:none;touch-action:none;outline:0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0}
+.edge{position:fixed;z-index:2;bottom:max(1.6vh,6px);display:grid;place-items:center;min-width:44px;min-height:44px;padding:0 10px;color:inherit;font:inherit;letter-spacing:inherit;background:none;border:0;text-decoration:none;cursor:pointer;opacity:.62;transition:opacity .8s,text-shadow .8s}
+.edge:hover{opacity:1}
+.edge:focus-visible{outline:1.5px solid var(--ink);outline-offset:-4px;border-radius:4px;opacity:1}
+#sound{right:max(1.2vw,6px);bottom:auto;top:max(1.6vh,6px)}
+#sound[aria-pressed=true]{opacity:1;text-shadow:0 0 18px #fff,0 0 5px #ffffffa0}
+#source{left:max(1.2vw,6px)}
+.flat,.flat body{overflow:auto;height:auto}.flat #world{position:static;cursor:auto}.flat canvas,.flat #sound{display:none}
+.flat .sr{position:static;clip-path:none;width:auto;height:auto;white-space:normal;font:400 clamp(48px,11vw,160px)/1 "Playfair Display Cut",Georgia,serif;margin:5vw}
+.flat img{display:block;width:min(90vw,900px);margin:0 auto;mix-blend-mode:lighten}
+</style>
+</head>
+<body>
+<main id="world" tabindex="0" aria-describedby="poem">
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <h1 class="sr">Interference</h1>
+  <p class="sr" id="poem"></p>
+  <p class="sr" id="here" aria-live="polite"></p>
+</main>
+<a class="edge" id="source" href="https://commons.wikimedia.org/wiki/Category:Files_from_the_USGS_Bee_Inventory_and_Monitoring_Lab_Flickr_stream" aria-label="Photographs by the USGS Bee Inventory and Monitoring Lab">USGS Bee Lab</a>
+<button class="edge" id="sound" type="button" aria-pressed="false">Sound</button>
+<script src="shaders.js"></script>
+<script src="sound.js"></script>
+<script src="scene.js"></script>
+</body>
+</html>

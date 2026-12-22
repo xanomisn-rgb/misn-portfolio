@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en" data-scene="crew">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blackout, 1939 to 1945</title>
+<meta name="claude:search" content="An interactive WebGL artwork on the history of the Second World War, told through eight sources of light. Archive photographs hang in a dark void as shattered glass and close into whole pictures from a single standpoint. Carry a lamp with the pointer, read words hidden in beams and shadows, key Morse on a signal lamp, and fly from light to light. Also a WW2 web exhibition or generative art piece.">
+<meta name="theme-color" content="#050608">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Imbue:opsz,wght@10..100,300..600&display=swap">
+<style>
+:root{color-scheme:dark;--glow:#d5e6ff;--ink:#e8edf2;--gut:clamp(16px,2.2vw,34px)}
+[data-scene=radar]{--glow:#7df5d2}[data-scene=berlin]{--glow:#fff1dc}[data-scene=stal]{--glow:#ff8a3d}[data-scene=wren]{--glow:#ffe9c4}[data-scene=omaha]{--glow:#ffd9a6}[data-scene=vigil]{--glow:#ffb56b}
+[data-scene=valve].held{--glow:#111114;--ink:#111114}
+*{box-sizing:border-box;margin:0;min-width:0}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:#050608}
+body{color:var(--ink);font:400 24px/1.1 Imbue,"Bodoni MT Condensed","Bodoni 72",Didot,"Times New Roman",serif;font-optical-sizing:auto;-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#light{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;background:#050608;opacity:.999}
+#spark{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;box-shadow:0 0 12px 3px #d5e6ff,0 0 60px 16px #6f8fc0;animation:breathe 1.6s ease-in-out infinite;transition:opacity .9s,scale 1.4s;pointer-events:none}.ready #spark,.still #spark{animation:none;opacity:0;scale:5}
+main{position:fixed;inset:0;pointer-events:none}
+main h1,main h2,main p,main span,.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+[hidden]{display:none}
+
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--glow);outline-offset:3px;border-radius:3px}
+/* the next light and the last one, burning somewhere in the dark */
+.lure{position:fixed;z-index:2;width:96px;height:96px;margin:-48px;display:grid;place-items:center;border-radius:50%;opacity:0;visibility:hidden;transition:opacity 1.1s,visibility 1.1s}
+.held .lure{opacity:1;visibility:visible}
+.held[data-scene=crew] #back,.held[data-scene=vigil] #on{opacity:0;visibility:hidden}
+.lure i{grid-area:1/1;width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 10px 3px var(--c),0 0 44px 12px var(--c);animation:breathe 3.6s ease-in-out infinite;transition:scale .7s cubic-bezier(.16,1,.3,1)}
+#back i{width:4px;height:4px;box-shadow:0 0 8px 2px var(--c);animation:none;opacity:.75}
+.lure:hover i,.lure:focus-visible i{scale:1.9}
+.lure span{position:absolute;left:66px;top:50%;translate:-10px -54%;font-size:30px;color:var(--c);opacity:0;transition:opacity .4s,translate .7s cubic-bezier(.16,1,.3,1);white-space:nowrap;pointer-events:none}
+.lure.l span{left:auto;right:66px;translate:10px -54%}
+.lure:hover span,.lure:focus-visible span{opacity:1;translate:0 -54%}
+.held[data-scene=valve] .lure i{background:#111114;box-shadow:0 0 0 7px rgb(17 17 20/.10),0 0 0 18px rgb(17 17 20/.05)}
+.held[data-scene=valve] .lure span{color:#111114}
+@keyframes breathe{50%{opacity:.5;transform:scale(.7)}}
+.quiet{position:fixed;z-index:2;height:44px;min-width:44px;font-size:24px;opacity:.62;transition:opacity .4s,color .6s,text-shadow .6s;text-shadow:0 0 12px rgb(5 6 8/.9)}
+.held[data-scene=valve] .quiet{text-shadow:none}
+.quiet:hover,.quiet[aria-pressed=true]{opacity:1;color:var(--glow)}
+.quiet[aria-pressed=true]{text-shadow:0 0 18px var(--glow)}
+#sound{right:var(--gut);bottom:calc(var(--gut)*.5)}
+#credits{left:50%;translate:-50% 0;bottom:calc(var(--gut)*.5);opacity:0;visibility:hidden;transition:opacity 1.2s,visibility 1.2s}
+.held[data-scene=vigil] #credits{opacity:.8;visibility:visible}
+#lights:not(:focus-within){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#lights{position:fixed;z-index:3;left:50%;translate:-50% 0;top:var(--gut);display:flex;gap:18px}#lights button{height:44px;padding:0 4px;text-shadow:0 0 10px #000}#lights button[aria-current]{color:var(--glow)}
+
+dialog{margin:auto;width:min(1080px,calc(100vw - 32px));max-height:86svh;overflow:auto;border:0;padding:clamp(20px,3vw,44px);background:#0b0c10;color:#e9e4de;box-shadow:0 0 140px 20px #000;user-select:text;-webkit-user-select:text;scrollbar-width:thin;scrollbar-color:#4a4038 transparent}
+dialog::backdrop{background:rgb(4 5 7/.72)}
+dialog h3{font-weight:330;font-size:clamp(46px,6vw,84px);line-height:.9;letter-spacing:-.04em}
+dialog header{display:flex;justify-content:space-between;align-items:start;margin-bottom:28px}
+.shut{height:44px;padding:0 4px;color:#ffb56b}
+.set{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:30px 22px}
+figure img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;filter:brightness(.82);transition:filter .6s}figure:hover img{filter:none}
+figcaption{margin-top:10px;font-size:19px;line-height:1.16;color:#c9c1b9}figcaption a{color:#ffc58c;text-underline-offset:3px}
+
+/* without WebGL the photographs and sentences stand on their own */
+.still,.still body{height:auto;overflow:auto}.still #light,.still .lure,.still #sound{display:none}.still main{position:static}
+.still section{min-height:100svh;display:grid;align-content:end;gap:16px;padding:6vw;background:center/cover}
+.still main h1,.still main h2,.still main p{position:static;width:auto;height:auto;clip-path:none;overflow:visible;text-shadow:0 0 24px #000}.still main h1,.still main h2{font-size:18vmin;font-weight:330;line-height:.8}
+@media (max-aspect-ratio:17/20){.lure{width:72px;height:72px;margin:-36px}}
+@media (prefers-reduced-motion:reduce){.lure i{animation:none}*{transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<canvas id="light" aria-hidden="true"></canvas>
+<div id="spark" aria-hidden="true"></div>
+<main>
+  <section><h1>Blackout</h1><p>On 1 September 1939 Britain put out its lights, and the war began to supply its own.</p><span role="img" aria-label="Two women of the Auxiliary Territorial Service work a searchlight at night. Its beam follows the pointer."></span></section>
+  <section hidden><h2>Phosphor</h2><p>In 1940 the coast watched raids gather over France as ripples on a glowing line.</p><span role="img" aria-label="A radar operator leans over a cathode ray tube that lights her face. The pointer raises echoes along the trace."></span></section>
+  <section hidden><h2>Tracer</h2><p>Over Berlin in September 1941, a bomber’s open shutter wrote searchlights and flak across the streets below.</p><span role="img" aria-label="A vertical night photograph of Berlin crossed by thick white trails of light. The pointer adds its own trail."></span></section>
+  <section hidden><h2>Ember</h2><p>By 2 February 1943 five months of battle had left Stalingrad a line of walls.</p><span role="img" aria-label="Soldiers walk past the ruins of central Stalingrad, lit from behind by fire."></span></section>
+  <section hidden><h2>Signal</h2><p>When radio had to stay silent, a Wren with an Aldis lamp could still speak to a ship.</p><span role="img" aria-label="A Wren aims a signal lamp toward the viewer. Press and hold, or hold the space bar, to flash Morse code."></span></section>
+  <section hidden><h2>Dawn</h2><p>On 6 June 1944 the ramps went down off Omaha Beach.</p><span role="img" aria-label="From inside a landing craft, American soldiers wade toward Omaha Beach under heavy cloud. The pointer raises the daylight."></span></section>
+  <section hidden><h2>Flash</h2><p>At Hiroshima on 6 August 1945 the heat scorched a gas tank everywhere except in the shadow of its valve.</p><span role="img" aria-label="A valve wheel in front of a steel gas tank, with its shadow burned permanently into the metal behind it."></span></section>
+  <section hidden><h2>Vigil</h2><p>Some seventy million people died: each light is ten thousand of them, and the six hundred white ones are the Jews of Europe.</p><span role="img" aria-label="Seven thousand small lights stand in ranks across a dark plain. Press and hold to gather them into the word Vigil."></span></section>
+</main>
+<button class="lure" id="back" type="button"><i></i><span aria-hidden="true"></span></button>
+<button class="lure" id="on" type="button"><i></i><span aria-hidden="true"></span></button>
+<nav id="lights" aria-label="Lights"><button type="button">Blackout</button><button type="button">Phosphor</button><button type="button">Tracer</button><button type="button">Ember</button><button type="button">Signal</button><button type="button">Dawn</button><button type="button">Flash</button><button type="button">Vigil</button></nav>
+<button class="quiet" id="sound" type="button" aria-pressed="false">Sound</button>
+<button class="quiet" id="credits" type="button">Photographs</button>
+
+<dialog id="plates" aria-labelledby="pt">
+  <header><h3 id="pt">Photographs</h3><button class="shut" type="button">Close</button></header>
+  <div class="set">
+    <figure><img data-plate="crew" alt="Searchlight crew at night"><figcaption>ATS officers in training, Western Command, 28 February 1944. War Office, Lt Taylor, IWM H 36315. Public domain.</figcaption></figure>
+    <figure><img data-plate="radar" alt="Radar operator at a cathode ray tube"><figcaption>Denise Miley at RAF Bawdsey, May 1945. RAF, Flt Lt Goodchild, IWM CH 15332. Public domain.</figcaption></figure>
+    <figure><img data-plate="berlin" alt="Light trails over Berlin"><figcaption>Raid on Berlin, night of 2 to 3 September 1941. Royal Air Force, IWM C 2056. Public domain.</figcaption></figure>
+    <figure><img data-plate="stal" alt="Ruins of Stalingrad"><figcaption>Centre of Stalingrad, 2 February 1943. Georgy Zelma, <a href="https://commons.wikimedia.org/wiki/File:RIAN_archive_602161_Center_of_Stalingrad_after_liberation.jpg">RIA Novosti archive 602161</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>, relit here.</figcaption></figure>
+    <figure><img data-plate="wren" alt="Wren with a signal lamp"><figcaption>Visual signallers of the WRNS, 1944. Admiralty, Richard Stone, IWM D 19088. Public domain.</figcaption></figure>
+    <figure><img data-plate="omaha" alt="Landing craft off Omaha Beach"><figcaption>Into the Jaws of Death, 6 June 1944. Robert F. Sargent, US Coast Guard. Public domain.</figcaption></figure>
+    <figure><img data-plate="valve" alt="Valve wheel and its burned shadow"><figcaption>Valve shadow on a gas holder, Hiroshima, 1945. US Strategic Bombing Survey. Public domain.</figcaption></figure>
+  </div>
+</dialog>
+<script src="plates.js"></script>
+<script src="type.js"></script>
+<script src="shaders.js"></script>
+<script src="sound.js"></script>
+<script src="engine.js"></script>
+</body>
+</html>

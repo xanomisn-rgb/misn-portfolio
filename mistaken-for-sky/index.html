@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mistaken for Sky</title>
+<meta name="claude:search" content="An interactive night artwork about moths and lamplight. The cursor is a lamp; photographed museum moths circle it in real-time WebGL, cast shadows through haze and scatter when it goes out. Scrolling brings eight species into the light, with rooms for rubbing scales off a wing, bat sonar, a shadow theatre, light painting and a roost, then the moon. Dark, luminous, editorial serif type, optional generative sound. Also: moth gallery, WebGL art page.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Viaoda+Libre&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#efe9df;--gut:clamp(20px,5vw,84px)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;background:#060807;scrollbar-width:none}
+html::-webkit-scrollbar{display:none}
+body{margin:0;-webkit-touch-callout:none;background:#060807;color:var(--ink);font:400 21px/1.3 "Viaoda Libre",Didot,"Bodoni MT",Georgia,serif;font-synthesis:none;overflow-x:clip;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+#night{position:fixed;inset:0;width:100%;height:100%;display:block}
+main{position:relative;user-select:none;-webkit-user-select:none}
+section{height:135vh;height:135svh}
+section:last-child{height:100vh;height:100svh}
+
+/* Captions sit still while the scene moves behind and in front of them */
+.cap{position:fixed;left:var(--gut);bottom:clamp(104px,17vh,190px);opacity:0;visibility:hidden;will-change:opacity}
+.right .cap{left:auto;right:var(--gut);text-align:right}
+h1,h2{margin:0;font-weight:400;font-size:var(--s);line-height:.85;letter-spacing:-.032em;white-space:nowrap}
+h1 i,h2 i{font-style:normal}
+.l{display:inline}
+.gl h1,.gl h2{color:transparent}
+.cap p{margin:clamp(22px,3.4vh,40px) 0 0;max-width:min(17em,100vw - 2*var(--gut));font-size:clamp(20px,1.75vw,27px);line-height:1.2;letter-spacing:0;font-variant-ligatures:none;text-wrap:balance;text-shadow:0 0 22px #000a,0 0 4px #0006}
+.right .cap p{margin-left:auto}
+
+#open{--s:min(19.49vw,36.96vh)}
+#open .cap{bottom:auto;top:50%;transform:translateY(-54%)}
+#open .l+br+.l{margin-left:.62em}
+#open p{margin:calc(var(--s)*.27) 0 0 .2em}
+#luna{--s:min(21.28vw,47.04vh)}#atlas{--s:min(19.04vw,44.8vh)}#io{--s:min(30.24vw,62.72vh)}
+#tiger{--s:min(14.11vw,30.24vh)}#witch{--s:min(14.11vw,30.24vh)}#clifden{--s:min(10.75vw,25.76vh)}
+#dark{--s:min(16.24vw,33.6vh)}
+#dust,#echo{--s:min(20.16vw,44.8vh)}#cecropia{--s:min(11.65vw,30.24vh)}#sheet,#roost{--s:min(16.8vw,38.08vh)}#shutter{--s:min(15.68vw,35.84vh)}#royal{--s:min(12.32vw,28vh)}
+#tiger p,#clifden p,#royal p,#cecropia p{margin-top:calc(var(--s)*.31)}
+
+button,a{font:inherit;color:inherit}
+.key{position:fixed;top:clamp(14px,2.6vh,28px);z-index:3;min-height:44px;padding:0 6px;border:0;background:none;font-size:21px;cursor:pointer;opacity:.5;transition:opacity .9s,text-shadow .9s}
+.key[aria-pressed=true]{opacity:1;text-shadow:0 0 18px #ffd9a0,0 0 46px #ffb865}
+.key:hover{opacity:1}
+.cap p,.key{transition:color .8s,opacity .9s,text-shadow .9s}
+.day #sheet p{color:#23150b;text-shadow:none}.day .key{color:#23150b;text-shadow:none;opacity:.75}
+#lamp{left:calc(var(--gut) - 6px)}#sound{right:calc(var(--gut) - 6px)}
+:focus-visible{outline:1px solid #ffe2b8;outline-offset:5px;border-radius:3px}
+
+nav{position:fixed;z-index:3;left:50%;bottom:clamp(14px,3vh,30px);transform:translateX(-50%);display:flex;gap:clamp(2px,.7vw,12px)}
+nav a{display:grid;place-items:center;width:52px;height:48px;--g:0}
+nav img{width:38px;height:34px;object-fit:contain;filter:brightness(calc(.55 + var(--g)*.7)) saturate(calc(.4 + var(--g)*.7));transform:scale(calc(.86 + var(--g)*.3))}
+
+#credits{position:fixed;z-index:3;right:calc(var(--gut) - 6px);bottom:clamp(18px,3.4vh,34px);top:auto;visibility:hidden}
+dialog{border:0;padding:clamp(24px,4vw,52px);width:min(900px,calc(100vw - 32px));max-height:86vh;overflow:auto;scrollbar-width:thin;scrollbar-color:#4b524d transparent;color:var(--ink);background:radial-gradient(120% 90% at 30% 0,#1d2622,#090c0b 70%);box-shadow:0 0 140px #000}
+dialog::backdrop{background:#030504c9}
+dialog h2{--s:clamp(40px,6vw,68px);color:var(--ink)!important}
+dialog ul{list-style:none;margin:36px 0 30px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:30px 26px}
+dialog li img{display:block;width:100%;height:120px;object-fit:contain;object-position:left}
+dialog li:last-child img{width:120px;border-radius:50%}
+dialog li a{display:inline-block;margin-top:12px;font-size:17px;line-height:1.25;text-decoration-thickness:1px;text-underline-offset:4px;text-decoration-color:#efe9df66}
+dialog button{min-height:44px;padding:0;border:0;background:none;cursor:pointer;font-size:19px}
+
+@media(hover:hover) and (pointer:fine){body{cursor:none}a,button,dialog{cursor:pointer}dialog{cursor:auto}}
+@media(max-aspect-ratio:1/1){
+  .cap,.right .cap{bottom:clamp(92px,13vh,130px)}
+  #open{--s:min(25.76vw,22.4vh)}#open .l+br+.l{margin-left:.2em}
+  #luna{--s:36.96vw}#atlas{--s:32.48vw}#io{--s:49.28vw}#tiger,#witch{--s:25.76vw}#clifden{--s:19.71vw}#dark{--s:25.76vw}#dust,#echo{--s:34.72vw}#cecropia{--s:23.52vw}#sheet,#roost{--s:31.36vw}#shutter{--s:28vw}#royal{--s:23.52vw}
+  #dark .cap{bottom:clamp(120px,20vh,190px)}
+  nav a{width:42px}#credits{bottom:calc(clamp(14px,3vh,30px) + 54px)}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<canvas id="night" aria-hidden="true"></canvas>
+
+<button class="key" id="lamp" aria-pressed="true">Lamp</button>
+<button class="key" id="sound" aria-pressed="false">Sound</button>
+
+<main>
+  <section id="open"><div class="cap">
+    <h1><span class="l">Mistaken</span> <br><span class="l"><i>for Sky</i></span></h1>
+    <p>A moth flies with its back to the brightest thing above it, and for most of time that was the sky.</p>
+  </div></section>
+  <section id="luna"><div class="cap">
+    <h2><span class="l">Luna</span></h2>
+    <p>It hatches without a working mouth and lives about a week.</p>
+  </div></section>
+  <section id="atlas" class="right"><div class="cap">
+    <h2><span class="l"><i>Atlas</i></span></h2>
+    <p>Its wings carry clear windows, and a snake’s head at each tip.</p>
+  </div></section>
+  <section id="io"><div class="cap">
+    <h2><span class="l">Io</span></h2>
+    <p>Disturbed, it opens a pair of eyes that cannot see.</p>
+  </div></section>
+  <section id="dust"><div class="cap">
+    <h2><span class="l"><i>Dust</i></span></h2>
+    <p>Every colour on a wing is a loose scale, and none grow back.</p>
+  </div></section>
+  <section id="tiger" class="right"><div class="cap">
+    <h2><span class="l">Garden</span> <br><span class="l"><i>Tiger</i></span></h2>
+    <p>Poisonous, and dressed to prove it.</p>
+  </div></section>
+  <section id="echo"><div class="cap">
+    <h2><span class="l">Echo</span></h2>
+    <p>To a bat, a moth is a shape made of returning sound.</p>
+  </div></section>
+  <section id="cecropia"><div class="cap">
+    <h2><span class="l"><i>Cecropia</i></span></h2>
+    <p>The male can follow her scent from a mile away.</p>
+  </div></section>
+  <section id="witch"><div class="cap">
+    <h2><span class="l"><i>White</i></span> <br><span class="l">Witch</span></h2>
+    <p>No living insect has wider wings.</p>
+  </div></section>
+  <section id="sheet" class="right"><div class="cap">
+    <h2><span class="l">Sheet</span></h2>
+    <p>Hang white cotton in front of a lamp and the night arrives.</p>
+  </div></section>
+  <section id="royal"><div class="cap">
+    <h2><span class="l">Splendid</span> <br><span class="l"><i>Royal</i></span></h2>
+    <p>Its caterpillar is horned, enormous and harmless.</p>
+  </div></section>
+  <section id="clifden" class="right"><div class="cap">
+    <h2><span class="l">Clifden</span> <br><span class="l"><i>Nonpareil</i></span></h2>
+    <p>Bark at rest, a band of blue in flight.</p>
+  </div></section>
+  <section id="shutter"><div class="cap">
+    <h2><span class="l"><i>Shutter</i></span></h2>
+    <p>Left open, it draws each wingbeat as a loop.</p>
+  </div></section>
+  <section id="roost" class="right"><div class="cap">
+    <h2><span class="l">Roost</span></h2>
+    <p>At rest, most of a moth is hidden.</p>
+  </div></section>
+  <section id="dark"><div class="cap">
+    <h2><span class="l">Leave it</span> <br><span class="l"><i>dark</i></span></h2>
+  </div></section>
+</main>
+
+<nav aria-label="Moths"></nav>
+<button class="key" id="credits">Photographs</button>
+
+<dialog id="plates" aria-labelledby="platesTitle">
+  <h2 id="platesTitle">Photographs</h2>
+  <ul></ul>
+  <button id="shut">Close</button>
+</dialog>
+
+<script src="photos.js"></script>
+<script src="shaders.js"></script>
+<script src="sound.js"></script>
+<script src="scene.js"></script>
+</body>
+</html>
